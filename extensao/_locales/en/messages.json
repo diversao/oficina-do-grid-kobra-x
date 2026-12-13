@@ -1,0 +1,11 @@
+{
+  "nome": {
+    "message": "Oficina do Grid: MakerWorld to Kobra X"
+  },
+  "descricao": {
+    "message": "Converts MakerWorld print profiles into Anycubic Slicer Next projects for the Kobra X, right in your browser."
+  },
+  "acao": {
+    "message": "Oficina do Grid: convert a 3MF from your computer"
+  }
+}

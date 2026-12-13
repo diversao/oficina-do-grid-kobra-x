@@ -1,0 +1,5 @@
+testes/saida/
+testes/amostras/
+testes/prints/
+node_modules/
+*.zip

@@ -1,0 +1,28 @@
+Oficina do Grid: MakerWorld para Kobra X
+Copyright (C) 2026 Oficina do Grid
+
+Este programa é software livre: você pode redistribuí-lo e modificá-lo sob os
+termos da GNU Affero General Public License, versão 3, publicada pela Free
+Software Foundation. Ele é distribuído SEM NENHUMA GARANTIA. O texto completo
+da licença está em LICENSE.txt.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License, version 3, as published by
+the Free Software Foundation. It comes with ABSOLUTELY NO WARRANTY. The full
+license text is in LICENSE.txt.
+
+Código-fonte / Source code: https://github.com/diversao/oficina-do-grid-kobra-x
+
+Perfis de impressão / Print profiles
+  O arquivo perfis/anycubic-kobra-x.json é derivado dos perfis de impressora,
+  processo e filamento distribuídos com o Anycubic Slicer Next, que é baseado
+  no Bambu Studio (Copyright Bambu Lab), por sua vez baseado no PrusaSlicer
+  (Copyright Prusa Research) e no Slic3r (Copyright Alessandro Ranellucci),
+  todos sob a GNU AGPL v3.
+
+Marcas / Trademarks
+  Extensão independente, sem vínculo com a Anycubic nem com a Bambu Lab.
+  MakerWorld e Bambu Studio são marcas da Bambu Lab. Anycubic e Kobra são
+  marcas da Anycubic. Os nomes são usados só para dizer com o que a extensão
+  funciona.
+  Independent extension, not affiliated with Anycubic or Bambu Lab.

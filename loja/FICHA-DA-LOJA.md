@@ -1,0 +1,144 @@
+# Ficha para a Chrome Web Store
+
+Tudo o que o painel do desenvolvedor pede, pronto para copiar e colar.
+Painel: https://chrome.google.com/webstore/devconsole
+
+## 1. Pacote
+
+Enviar `loja/oficina-do-grid-kobra-x-1.0.0.zip` (gerado por `node ferramentas/empacotar.cjs`).
+
+## 2. Ficha da loja
+
+O nome e a descrição curta vêm do pacote (pastas `_locales`), nos dois idiomas.
+No painel, preencha a descrição detalhada em **Português (Brasil)** e em **Inglês**.
+
+**Categoria:** Ferramentas (Tools)
+**Idioma padrão do pacote:** inglês, com tradução para português do Brasil
+
+### Descrição detalhada — Português (Brasil)
+
+```
+Achou um modelo no MakerWorld, mas o perfil de impressão foi feito para uma Bambu Lab? A Oficina do Grid converte o projeto para a Anycubic Kobra X em um clique, pronto para abrir no Anycubic Slicer Next.
+
+COMO FUNCIONA
+1. Abra um modelo no MakerWorld e escolha o perfil de impressão.
+2. No painel da Oficina do Grid, no canto da página, clique em "Converter para Kobra X".
+3. Abra o arquivo salvo no Anycubic Slicer Next, confira os filamentos e fatie.
+
+Também converte arquivos 3MF que já estão no seu computador: clique no ícone da extensão e arraste o arquivo.
+
+O QUE A CONVERSÃO FAZ
+• Troca impressora, processo e filamentos pelos perfis de fábrica da Kobra X.
+• Mantém o que o autor ajustou de propósito: paredes, preenchimento, costura, altura de camada.
+• Mantém a configuração de suporte do autor inteira, quando o projeto usa suporte.
+• Mantém as cores e a pintura multicolorida do projeto.
+• Leva as peças para o centro da mesa de 260 × 260 mm, placa por placa.
+• Só aceita velocidades do autor quando são mais lentas que as da Kobra X.
+• Deixa temperaturas, ventoinhas, retração e torre de purga com os valores da Kobra X.
+• Mostra um relatório do que entrou, do que ficou de fora e dos pontos de atenção.
+
+PRIVACIDADE
+Tudo roda no seu navegador. Nenhum arquivo ou dado seu é enviado para servidor. A extensão não tem conta, anúncio nem análise de uso, e só age nas páginas do MakerWorld.
+
+BOM SABER
+• Funciona com projetos do Bambu Studio (perfis do MakerWorld). Arquivos 3MF só com a malha são convertidos com os padrões da impressora.
+• O MakerWorld pode pedir login ou uma verificação antes de liberar o download; a extensão avisa quando isso acontece.
+• Sempre confira o projeto no fatiador antes de imprimir.
+
+Código aberto, sob a licença GNU AGPL v3.
+Código-fonte: https://github.com/diversao/oficina-do-grid-kobra-x
+
+Extensão independente, sem vínculo com a Anycubic nem com a Bambu Lab. MakerWorld e Bambu Studio são marcas da Bambu Lab; Anycubic e Kobra são marcas da Anycubic.
+```
+
+### Descrição detalhada — English
+
+```
+Found a model on MakerWorld, but the print profile was made for a Bambu Lab printer? Oficina do Grid converts the project for the Anycubic Kobra X in one click, ready to open in Anycubic Slicer Next.
+
+HOW IT WORKS
+1. Open a model on MakerWorld and pick the print profile.
+2. In the Oficina do Grid panel, at the corner of the page, click "Convert to Kobra X".
+3. Open the saved file in Anycubic Slicer Next, check the filaments and slice.
+
+It also converts 3MF files already on your computer: click the extension icon and drop the file.
+
+WHAT THE CONVERSION DOES
+• Swaps printer, process and filaments for the Kobra X factory profiles.
+• Keeps what the author changed on purpose: walls, infill, seam, layer height.
+• Keeps the author's whole support setup when the project uses supports.
+• Keeps the project colors and multicolor painting.
+• Moves the parts to the center of the 260 × 260 mm bed, plate by plate.
+• Only accepts the author's speeds when they are slower than the Kobra X ones.
+• Leaves temperatures, fans, retraction and the prime tower at the Kobra X values.
+• Shows a report of what was kept, what was left out and what needs attention.
+
+PRIVACY
+Everything runs in your browser. No file or data of yours is sent to any server. The extension has no account, ads or analytics, and only acts on MakerWorld pages.
+
+GOOD TO KNOW
+• Works with Bambu Studio projects (MakerWorld profiles). 3MF files with geometry only are converted using the printer defaults.
+• MakerWorld may ask you to sign in or complete a verification before releasing the download; the extension tells you when that happens.
+• Always check the project in the slicer before printing.
+
+Open source, under the GNU AGPL v3 license.
+Source code: https://github.com/diversao/oficina-do-grid-kobra-x
+
+Independent extension, not affiliated with Anycubic or Bambu Lab. MakerWorld and Bambu Studio are trademarks of Bambu Lab; Anycubic and Kobra are trademarks of Anycubic.
+```
+
+## 3. Imagens
+
+| Campo do painel | Arquivo |
+|---|---|
+| Ícone da loja (128 × 128) | `extensao/icones/icone128.png` |
+| Capturas de tela (1280 × 800), português | `loja/imagens/pt/captura-1…3.png` |
+| Capturas de tela (1280 × 800), inglês | `loja/imagens/en/captura-1…3.png` |
+| Bloco promocional pequeno (440 × 280) | `loja/imagens/pt/promocional-440x280.png` ou `en/` |
+
+As capturas 1 e 3 mostram a interface em português nos dois idiomas; só a captura 2 muda.
+
+## 4. Práticas de privacidade
+
+**Finalidade única (single purpose)**
+
+```
+Convert 3D-printing project files (3MF) from MakerWorld / Bambu Studio into projects for the Anycubic Kobra X printer, to be opened in Anycubic Slicer Next.
+```
+
+**Justificativa da permissão `storage`**
+
+```
+Stores the user's conversion preferences (nozzle size, layer height, which author settings to keep, and whether the panel is collapsed). No personal data is stored.
+```
+
+**Justificativa da permissão de host (`makerworld.com`, `makerworld.com.cn`)**
+
+```
+The extension shows a small panel on MakerWorld model pages. When the user clicks "Convert", it requests the selected print profile file from MakerWorld itself (the same request the site's own download button makes, using the user's existing session), converts it locally in the browser and saves the result to the Downloads folder. No data is sent anywhere else.
+```
+
+**Código remoto:** Não, a extensão não usa código remoto.
+
+**Uso de dados:** não marcar nenhuma categoria de dados coletados. Marcar as três declarações:
+- não vendo nem transfiro dados de usuários a terceiros;
+- não uso nem transfiro dados para finalidades alheias à função única do item;
+- não uso nem transfiro dados para determinar capacidade de crédito ou para empréstimos.
+
+**URL da política de privacidade:**
+
+```
+https://github.com/diversao/oficina-do-grid-kobra-x/blob/main/PRIVACIDADE.md
+```
+
+## 5. Distribuição
+
+- Visibilidade: Pública.
+- Regiões: todas.
+- Preço: gratuita.
+
+## 6. Antes de clicar em "Enviar para revisão"
+
+- [ ] Conta de desenvolvedor criada (taxa única de US$ 5) e e-mail verificado.
+- [ ] `homepage_url` do manifesto aponta para uma página que existe.
+- [ ] Extensão recarregada no Chrome e testada mais uma vez num modelo do MakerWorld.

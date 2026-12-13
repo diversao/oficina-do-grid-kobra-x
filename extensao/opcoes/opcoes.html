@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oficina do Grid: MakerWorld para Kobra X</title>
+  <link rel="icon" href="../icones/icone32.png">
+  <link rel="stylesheet" href="opcoes.css">
+</head>
+<body>
+  <header class="topo">
+    <img src="../icones/logo192.png" alt="" width="64" height="64">
+    <div>
+      <h1>Oficina do <span>Grid</span></h1>
+      <p data-t="opcoes.subtitulo">Conversor de projetos do MakerWorld e do Bambu Studio para a Anycubic Kobra X</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2 data-t="opcoes.converterTitulo">Converter um arquivo do computador</h2>
+      <label id="soltar" class="soltar" for="arquivo">
+        <strong data-t="opcoes.arraste">Arraste um 3MF aqui</strong>
+        <span data-t="opcoes.arrasteDica">ou clique para escolher. O arquivo não sai do seu computador.</span>
+        <input id="arquivo" type="file" accept=".3mf,model/3mf">
+      </label>
+      <p id="estado" class="estado" role="status"></p>
+      <div id="resultado" class="resultado" hidden></div>
+    </section>
+
+    <section>
+      <h2 data-t="opcoes.preferencias">Preferências</h2>
+      <div class="campo">
+        <label for="bico" data-t="opcoes.bico">Bico</label>
+        <select id="bico">
+          <option value="auto" data-t="opcoes.bicoAuto">O mesmo do projeto</option>
+          <option value="0.25">0,25 mm</option>
+          <option value="0.4">0,4 mm</option>
+          <option value="0.6">0,6 mm</option>
+          <option value="0.8">0,8 mm</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="camada" data-t="opcoes.camada">Altura de camada</label>
+        <select id="camada">
+          <option value="autor" data-t="opcoes.camadaAutor">A do autor</option>
+          <option value="0.12">0,12 mm</option>
+          <option value="0.16">0,16 mm</option>
+          <option value="0.2">0,20 mm</option>
+          <option value="0.24">0,24 mm</option>
+          <option value="0.28">0,28 mm</option>
+        </select>
+      </div>
+      <label class="chave">
+        <input id="ajustesDoAutor" type="checkbox">
+        <span><b data-t="opcoes.ajustes">Manter os ajustes do autor</b><i data-t="opcoes.ajustesDica">Paredes, preenchimento, costura e o que mais ele mudou de propósito.</i></span>
+      </label>
+      <label class="chave">
+        <input id="suporteDoAutor" type="checkbox">
+        <span><b data-t="opcoes.suporte">Manter o suporte do autor</b><i data-t="opcoes.suporteDica">Quando o projeto usa suporte, copia a configuração de suporte inteira.</i></span>
+      </label>
+      <label class="chave">
+        <input id="limitarVelocidades" type="checkbox">
+        <span><b data-t="opcoes.velocidade">Nunca passar da velocidade da Kobra X</b><i data-t="opcoes.velocidadeDica">Velocidades do autor só valem quando são mais lentas que as do perfil da impressora.</i></span>
+      </label>
+      <p class="nota" data-t="opcoes.nota">Temperaturas, ventoinhas, retração e torre de purga ficam sempre com os valores de fábrica da Kobra X.</p>
+    </section>
+
+    <section>
+      <h2 data-t="opcoes.comoUsar">Como usar no MakerWorld</h2>
+      <ol>
+        <li data-t="opcoes.passo1">Entre na sua conta do MakerWorld e abra um modelo.</li>
+        <li data-t="opcoes.passo2">Escolha o perfil de impressão na lista do site.</li>
+        <li data-t="opcoes.passo3">No painel da Oficina do Grid, no canto da página, clique em Converter para Kobra X.</li>
+        <li data-t="opcoes.passo4">Abra o arquivo salvo no Anycubic Slicer Next, confira os filamentos e fatie.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <span id="versao"></span>
+    <span data-t="opcoes.rodape">Nenhum arquivo ou dado seu é enviado para servidor. Sempre confira o projeto no fatiador antes de imprimir.</span>
+    <span data-t="opcoes.marcas">Extensão independente, sem vínculo com a Anycubic nem com a Bambu Lab. MakerWorld, Bambu Studio e Anycubic são marcas de seus donos.</span>
+  </footer>
+
+  <script src="../comum/textos.js"></script>
+  <script src="../motor/zip.js"></script>
+  <script src="../motor/motor.js"></script>
+  <script src="../comum/preferencias.js"></script>
+  <script src="../comum/relatorio.js"></script>
+  <script src="opcoes.js"></script>
+</body>
+</html>
