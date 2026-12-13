@@ -3,3 +3,5 @@ testes/amostras/
 testes/prints/
 node_modules/
 *.zip
+loja/enviar/
+loja/preencher.html

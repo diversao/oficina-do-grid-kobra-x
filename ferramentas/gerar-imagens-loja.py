@@ -1,5 +1,5 @@
-# Monta as imagens da Chrome Web Store (capturas 1280x800 e bloco promocional
-# 440x280) a partir das capturas em loja/fontes. Usa o Edge sem janela.
+# Monta as imagens da Chrome Web Store (capturas 1280x800, bloco promocional
+# 440x280 e letreiro 1400x560) a partir das capturas em loja/fontes. Usa o Edge sem janela.
 # uso: python ferramentas/gerar-imagens-loja.py
 import os, subprocess, tempfile, shutil, time
 
@@ -30,6 +30,15 @@ img{{width:150px;height:150px;border-radius:50%;flex:none}}
 b{{display:block;font-size:27px;line-height:1.12;font-weight:800}}
 b span{{color:#ee5206}}
 small{{display:block;margin-top:10px;font-size:15px;color:#b4b4b4;line-height:1.35}}
+</style><img src="{logo}"><div><b>MakerWorld<br><span>→ Kobra X</span></b><small>{texto}</small></div>'''
+
+LETREIRO = '''<!doctype html><meta charset="utf-8"><style>
+*{{box-sizing:border-box;margin:0}}
+body{{width:1400px;height:560px;overflow:hidden;background:#0b0b0b;color:#fff;font-family:"Segoe UI",Arial,sans-serif;display:flex;align-items:center;gap:60px;padding:0 110px;border-bottom:12px solid #ee5206}}
+img{{width:360px;height:360px;border-radius:50%;flex:none}}
+b{{display:block;font-size:84px;line-height:1.05;font-weight:800;letter-spacing:-1px}}
+b span{{color:#ee5206}}
+small{{display:block;margin-top:26px;font-size:32px;color:#b4b4b4;line-height:1.3}}
 </style><img src="{logo}"><div><b>MakerWorld<br><span>→ Kobra X</span></b><small>{texto}</small></div>'''
 
 SLIDES = {
@@ -73,6 +82,7 @@ try:
             html = PAGINA.format(css=CSS, logo=logo, titulo=titulo, texto=texto, foto=url('loja', 'fontes', foto), pos=pos)
             fotografar(html, os.path.join(pasta, f'captura-{nome}.png'), 1280, 800, tmp)
         fotografar(PROMO.format(logo=logo, texto=PROMOS[idioma]), os.path.join(pasta, 'promocional-440x280.png'), 440, 280, tmp)
+        fotografar(LETREIRO.format(logo=logo, texto=PROMOS[idioma]), os.path.join(pasta, 'letreiro-1400x560.png'), 1400, 560, tmp)
         print(idioma, sorted(os.listdir(pasta)))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
