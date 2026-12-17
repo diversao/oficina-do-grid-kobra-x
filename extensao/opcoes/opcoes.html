@@ -66,6 +66,83 @@
       <p class="nota" data-t="opcoes.nota">Temperaturas, ventoinhas, retração e torre de purga ficam sempre com os valores de fábrica da Kobra X.</p>
     </section>
 
+    <section id="custos">
+      <h2 data-t="custos.titulo">Preço de venda</h2>
+      <label class="chave">
+        <input id="mostrarPreco" type="checkbox">
+        <span><b data-t="custos.mostrar">Mostrar o preço sugerido no MakerWorld</b><i data-t="custos.mostrarDica">Calcula com o tempo e o peso do perfil, sem baixar nem fatiar.</i></span>
+      </label>
+      <div class="campo">
+        <label for="moeda" data-t="custos.moeda">Moeda</label>
+        <select id="moeda">
+          <option value="BRL">R$</option>
+          <option value="USD">US$</option>
+          <option value="EUR">€</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="precoKg" data-t="custos.precoKg">Filamento, preço do quilo</label>
+        <input id="precoKg" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="maoDeObraHora" data-t="custos.maoDeObraHora">Mão de obra, valor da hora</label>
+        <input id="maoDeObraHora" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="maoDeObraMin" data-t="custos.maoDeObraMin">Mão de obra por impressão (minutos)</label>
+        <input id="maoDeObraMin" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="embalagem" data-t="custos.embalagem">Embalagem por impressão</label>
+        <input id="embalagem" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="tipoDeLucro" data-t="custos.tipoDeLucro">Como calcular o lucro</label>
+        <select id="tipoDeLucro">
+          <option value="acrescimo" data-t="custos.acrescimo">Acréscimo sobre o custo</option>
+          <option value="margem" data-t="custos.margem">Margem sobre o preço</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="lucroPct" data-t="custos.lucroPct">Lucro (%)</label>
+        <input id="lucroPct" type="number" step="any" min="0">
+      </div>
+      <details class="mais">
+        <summary data-t="custos.maquina">Energia, impressora e ajustes</summary>
+      <div class="campo">
+        <label for="kwh" data-t="custos.kwh">Energia, preço do kWh</label>
+        <input id="kwh" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="potenciaW" data-t="custos.potenciaW">Consumo médio da impressora (W)</label>
+        <input id="potenciaW" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="precoImpressora" data-t="custos.precoImpressora">Preço da impressora</label>
+        <input id="precoImpressora" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="vidaUtilH" data-t="custos.vidaUtilH">Vida útil da impressora (horas)</label>
+        <input id="vidaUtilH" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="manutencaoHora" data-t="custos.manutencaoHora">Manutenção por hora de uso</label>
+        <input id="manutencaoHora" type="number" step="any" min="0">
+      </div>
+      <div class="campo">
+        <label for="falhasPct" data-t="custos.falhasPct">Impressões perdidas (%)</label>
+        <input id="falhasPct" type="number" step="any" min="0" max="90">
+      </div>
+      <div class="campo">
+        <label for="ajusteTempoPct" data-t="custos.ajusteTempoPct">Ajuste do tempo (%)</label>
+        <input id="ajusteTempoPct" type="number" step="any" min="-90" max="500">
+      </div>
+        <p class="nota" data-t="custos.ajusteDica">Use o ajuste do tempo se a sua impressora demora mais (10) ou menos (-10) do que o perfil do autor diz.</p>
+      </details>
+      <p class="nota" data-t="custos.nota">São valores de partida: troque pelos seus. Taxas de marketplace, frete e impostos não entram na conta.</p>
+      <button id="restaurar" class="secundario" type="button" data-t="custos.restaurar">Voltar aos valores de partida</button>
+    </section>
+
     <section>
       <h2 data-t="opcoes.comoUsar">Como usar no MakerWorld</h2>
       <ol>
@@ -86,6 +163,7 @@
   <script src="../comum/textos.js"></script>
   <script src="../motor/zip.js"></script>
   <script src="../motor/motor.js"></script>
+  <script src="../comum/preco.js"></script>
   <script src="../comum/preferencias.js"></script>
   <script src="../comum/relatorio.js"></script>
   <script src="opcoes.js"></script>

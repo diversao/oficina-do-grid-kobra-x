@@ -8,7 +8,7 @@
   if (window.__oficinaDoGridKX) return;
   window.__oficinaDoGridKX = true;
 
-  const { OGMotor, OGPreferencias, OGRelatorio, OGTextos } = globalThis;
+  const { OGMotor, OGPreco, OGPreferencias, OGRelatorio, OGTextos } = globalThis;
   const t = OGTextos.t;
   const idDoModelo = () => (location.pathname.match(/\/models\/(\d+)/) || [])[1] || null;
 
@@ -21,7 +21,9 @@
   async function lerModelo(id) {
     try {
       const pagina = JSON.parse(document.getElementById('__NEXT_DATA__').textContent).props.pageProps.design;
-      if (pagina && String(pagina.id) === String(id) && Array.isArray(pagina.instances)) return pagina;
+      const completa = pagina && Array.isArray(pagina.instances) && 'license' in pagina
+        && (!pagina.instances.length || pagina.instances.some(OGPreco.dadosDoPerfil));
+      if (completa && String(pagina.id) === String(id)) return pagina;
     } catch { /* pagina aberta por navegacao interna: busca abaixo */ }
     const r = await fetch(`/api/v1/design-service/design/${id}`, { credentials: 'include' });
     if (!r.ok) throw new Falha(t('erro.lerPerfis'), t('erro.recarregue'));
@@ -59,7 +61,7 @@
     * { box-sizing: border-box; }
     .caixa {
       position: fixed; right: 20px; bottom: 20px; z-index: 2147483000; width: 348px; max-width: calc(100vw - 24px);
-      font: 14px/1.4 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #f2f2f2;
+      font: 14px/1.4 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #f2f2f2; color-scheme: dark;
       background: #141414; border: 1px solid #2c2c2c; border-radius: 12px;
       box-shadow: 0 18px 44px rgba(0,0,0,.55); overflow: hidden;
     }
@@ -75,6 +77,27 @@
     .corpo { padding: 12px; max-height: min(62vh, 520px); overflow: auto; }
     .perfil { font-size: 12px; color: #9a9a9a; margin-bottom: 4px; }
     .titulo { font-weight: 600; color: #fff; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .preco { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #2c2c2c; border-radius: 8px; background: #1b1b1b; }
+    .preco .rotulo { font-size: 12px; color: #b5b5b5; }
+    .preco .valor { font-size: 26px; line-height: 1.2; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .preco .linha { font-size: 12.5px; color: #cfcfcf; font-variant-numeric: tabular-nums; }
+    .preco .unidades { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12.5px; color: #cfcfcf; }
+    .preco .contador { display: flex; align-items: center; gap: 4px; }
+    .preco .contador b { min-width: 26px; text-align: center; color: #fff; font-variant-numeric: tabular-nums; }
+    .preco .passo { all: unset; box-sizing: border-box; cursor: pointer; width: 26px; height: 26px; border-radius: 6px; text-align: center; line-height: 26px; background: #2a2a2a; color: #fff; font-size: 16px; }
+    .preco .passo:hover { background: #3a3a3a; }
+    .preco .passo[disabled] { color: #6a6a6a; cursor: default; background: #222; }
+    .preco .licenca { margin-top: 8px; padding: 6px 9px; border-left: 3px solid #6a6a6a; border-radius: 0 6px 6px 0; background: #232323; font-size: 12.5px; color: #d6d6d6; }
+    .preco .licenca.nao { border-color: #ff8f8f; background: #2b1a1a; color: #ffc9c9; }
+    .preco .licenca.pode { border-color: #7fd18a; }
+    .preco details { margin-top: 8px; font-size: 12.5px; }
+    .preco summary { cursor: pointer; color: #d6d6d6; font-weight: 600; }
+    .preco ul { list-style: none; margin: 6px 0 0; padding: 0; }
+    .preco li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; color: #bdbdbd; }
+    .preco li span:last-child { color: #fff; font-variant-numeric: tabular-nums; }
+    .preco p { margin: 6px 0 0; color: #9a9a9a; }
+    .preco .ajustar { all: unset; cursor: pointer; margin-top: 6px; color: #ff8a4c; text-decoration: underline; }
+    .preco .passo:focus-visible, .preco summary:focus-visible, .preco .ajustar:focus-visible { outline: 2px solid #ee5206; outline-offset: 2px; }
     .botao {
       all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center;
       padding: 11px 14px; border-radius: 8px; background: #ee5206; color: #fff; font: inherit; font-weight: 700;
@@ -133,13 +156,15 @@
   const corpo = el('div', 'corpo');
   const rotuloPerfil = el('div', 'perfil', t('painel.perfil'));
   const tituloPerfil = el('div', 'titulo', '…');
+  const blocoPreco = el('div', 'preco');
+  blocoPreco.hidden = true;
   const botao = el('button', 'botao', t('painel.converter'));
   const estado = el('div', 'estado');
   estado.setAttribute('role', 'status');
   const dica = el('div', 'dica');
   const resultado = el('div', 'resultado');
   resultado.hidden = true;
-  corpo.append(rotuloPerfil, tituloPerfil, botao, estado, dica, resultado);
+  corpo.append(rotuloPerfil, tituloPerfil, blocoPreco, botao, estado, dica, resultado);
 
   const rodape = el('footer', 'rodape');
   const preferencias = el('a', '', t('painel.preferencias'));
@@ -157,6 +182,75 @@
     estado.textContent = texto || '';
     estado.className = 'estado' + (tipo ? ' ' + tipo : '');
     dica.textContent = ajuda || '';
+  }
+
+  // ------------------------------------------------------------------ preco de venda
+
+  const unidadesPorPerfil = new Map(); // so enquanto a pagina estiver aberta
+  let contaAberta = false;
+
+  function avisoDaLicenca(licenca) {
+    const venda = OGPreco.venda(licenca);
+    const chave = { nao: 'preco.licencaNao', credito: 'preco.licencaCredito', sim: 'preco.licencaSim', conferir: 'preco.licencaConferir' }[venda];
+    const classe = { nao: ' nao', credito: ' pode', sim: ' pode', conferir: '' }[venda];
+    return el('div', 'licenca' + classe, t(chave, licenca));
+  }
+
+  async function mostrarPreco(foco) {
+    const prefs = await OGPreferencias.ler();
+    const perfil = modelo && String(modelo.id) === idDoModelo() ? perfilEscolhido(modelo) : null;
+    blocoPreco.hidden = !prefs.mostrarPreco || !perfil;
+    if (blocoPreco.hidden) return;
+    const dados = OGPreco.dadosDoPerfil(perfil);
+    if (!dados) {
+      blocoPreco.replaceChildren(el('div', 'linha', t('preco.semDados')), avisoDaLicenca(modelo.license));
+      return;
+    }
+    const unidades = unidadesPorPerfil.get(perfil.id) || 1;
+    const c = OGPreco.calcular(dados, prefs.custos, unidades);
+    const reais = (v) => OGPreco.dinheiro(v, prefs.custos.moeda, OGTextos.idioma());
+
+    const contador = el('div', 'contador');
+    const passo = (rotulo, sinal, novo) => {
+      const b = el('button', 'passo', sinal);
+      b.setAttribute('aria-label', rotulo);
+      b.disabled = novo < 1 || novo > 999;
+      b.addEventListener('click', () => { unidadesPorPerfil.set(perfil.id, novo); mostrarPreco(sinal); });
+      return b;
+    };
+    const menos = passo(t('preco.menos'), '−', unidades - 1);
+    const mais = passo(t('preco.mais'), '+', unidades + 1);
+    const total = el('b', '', String(unidades));
+    total.setAttribute('aria-live', 'polite');
+    contador.append(menos, total, mais);
+    const linhaUnidades = el('div', 'unidades');
+    linhaUnidades.append(el('span', '', t('preco.unidades')), contador);
+
+    const conta = el('details');
+    conta.open = contaAberta;
+    conta.addEventListener('toggle', () => { contaAberta = conta.open; });
+    const lista = el('ul');
+    for (const [chave, valor] of Object.entries(c.partes)) {
+      const item = el('li');
+      item.append(el('span', '', t('preco.' + chave)), el('span', '', reais(valor)));
+      lista.appendChild(item);
+    }
+    const ajustar = el('button', 'ajustar', t('preco.ajustar'));
+    ajustar.addEventListener('click', abrirPreferencias);
+    conta.append(el('summary', '', t('preco.conta')), lista, el('p', '', t('preco.nota')), ajustar);
+
+    const resumo = [
+      el('div', 'rotulo', t(unidades > 1 ? 'preco.porUnidade' : 'preco.sugerido')),
+      el('div', 'valor', reais(c.precoUnidade)),
+    ];
+    if (unidades > 1) resumo.push(el('div', 'linha', t('preco.total', reais(c.preco))));
+    resumo.push(
+      el('div', 'linha', t('preco.resumo', reais(c.custo), reais(c.lucro))),
+      el('div', 'linha', `${OGPreco.duracao(c.segundos)} · ${Math.round(c.gramas)} g`),
+    );
+    blocoPreco.replaceChildren(...resumo, linhaUnidades, avisoDaLicenca(modelo.license), conta);
+    // o clique em +/- redesenha o bloco: devolve o foco para quem usa teclado
+    if (foco) (foco === '+' || menos.disabled ? mais : menos).focus();
   }
 
   // ------------------------------------------------------------------ estado da pagina
@@ -179,6 +273,7 @@
     try {
       if (!modelo || String(modelo.id) !== id) {
         tituloPerfil.textContent = '…';
+        blocoPreco.hidden = true;
         modelo = await lerModelo(id);
         resultado.hidden = true;
         dizer('');
@@ -186,6 +281,7 @@
       const perfil = perfilEscolhido(modelo);
       tituloPerfil.textContent = perfil ? (perfil.title || t('painel.semNome')) : t('painel.semPerfil');
       botao.disabled = !perfil;
+      await mostrarPreco();
     } catch (e) {
       tituloPerfil.textContent = t('painel.modelo');
       dizer(e.message, 'erro', e.dica);
@@ -236,6 +332,8 @@
   preferencias.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') abrirPreferencias(); });
 
   OGPreferencias.ler().then((p) => { mostrar(!!p.painelRecolhido); atualizar(); });
+  // custos mudados na pagina de preferencias aparecem na hora
+  chrome.storage.onChanged.addListener((m) => { if (modelo && (m.custos || m.mostrarPreco)) mostrarPreco(); });
   // o MakerWorld troca de pagina sem recarregar: acompanha o endereco
   window.addEventListener('hashchange', atualizar);
   window.addEventListener('popstate', atualizar);

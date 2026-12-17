@@ -1,0 +1,60 @@
+// Confere a conta do preco, a leitura das licencas e os textos nos dois idiomas.
+// uso: node testes/preco.cjs [resposta-da-api.json ...]
+// Com arquivos, tambem calcula o preco de cada perfil de respostas salvas de
+// https://makerworld.com/api/v1/design-service/design/<id>
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const preco = require('../extensao/comum/preco.js');
+const textos = require('../extensao/comum/textos.js');
+const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.005, `${a} != ${b}`);
+
+// valores conferidos com a calculadora do site
+const custos = preco.padroes('pt');
+let r = preco.calcular({ segundos: 1895, gramas: 12 }, custos, 1);
+perto(r.custo, 12.144); perto(r.preco, 24.288);
+perto(Object.values(r.partes).reduce((a, b) => a + b, 0), r.custo);
+perto(preco.calcular({ segundos: 1895, gramas: 12 }, custos, 4).precoUnidade, r.preco / 4);
+r = preco.calcular({ segundos: 3600, gramas: 100 }, { ...custos, tipoDeLucro: 'margem', lucroPct: 50 }, 1);
+perto(r.preco, r.custo * 2);
+perto(preco.calcular({ segundos: 3600, gramas: 1 }, { ...custos, ajusteTempoPct: -10 }, 1).segundos, 3240);
+for (const ruim of [{ lucroPct: 100, tipoDeLucro: 'margem' }, { falhasPct: 100 }, { vidaUtilH: 0 }, { precoKg: 'x' }]) {
+  assert.ok(Number.isFinite(preco.calcular({ segundos: 60, gramas: 1 }, { ...custos, ...ruim }, 0).preco));
+}
+
+assert.strictEqual(preco.dadosDoPerfil(null), null);
+assert.strictEqual(preco.dadosDoPerfil({ prediction: 10 }), null);
+assert.deepStrictEqual(
+  preco.dadosDoPerfil({ extention: { modelInfo: { plates: [{ prediction: 10, weight: 1 }, { prediction: 20, weight: 2 }] } } }),
+  { segundos: 30, gramas: 3 });
+
+const licencas = {
+  nao: ['BY-NC', 'BY-NC-SA', 'BY-NC-ND', 'CC BY-NC 4.0', 'Standard Digital File License'],
+  credito: ['BY', 'BY-SA', 'BY-ND', 'CC BY-SA 4.0'], sim: ['CC0'], conferir: ['', undefined, 'Licença nova'],
+};
+for (const [esperado, nomes] of Object.entries(licencas)) for (const n of nomes) assert.strictEqual(preco.venda(n), esperado, String(n));
+assert.strictEqual(preco.duracao(1895), '32 min');
+assert.strictEqual(preco.duracao(9720), '2 h 42 min');
+
+// todo texto usado existe nos dois idiomas
+const chaves = textos.chaves();
+assert.deepStrictEqual([...chaves.pt].sort(), [...chaves.en].sort());
+const raiz = path.join(__dirname, '..', 'extensao');
+for (const f of ['conteudo/makerworld.js', 'opcoes/opcoes.js', 'opcoes/opcoes.html']) {
+  for (const m of fs.readFileSync(path.join(raiz, f), 'utf8').matchAll(/['"]((?:preco|custos|painel|opcoes|erro)\.(?!css|js)[A-Za-z0-9]+)['"]/g)) assert.ok(chaves.pt.includes(m[1]), `${f}: ${m[1]}`);
+}
+for (const p of Object.keys(r.partes)) assert.ok(chaves.pt.includes('preco.' + p), p);
+// cada custo tem seu campo na pagina de preferencias
+const pagina = fs.readFileSync(path.join(raiz, 'opcoes/opcoes.html'), 'utf8');
+for (const c of Object.keys(custos)) assert.ok(pagina.includes(`id="${c}"`), c);
+
+for (const arquivo of process.argv.slice(2)) {
+  const m = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
+  const linhas = (m.instances || []).map((i) => ({ i, d: preco.dadosDoPerfil(i) }));
+  console.log(`${m.id} | ${m.license || 'sem licença'} -> ${preco.venda(m.license)} | ${linhas.length} perfis, ${linhas.filter((l) => !l.d).length} sem dados`);
+  for (const { i, d } of linhas.slice(0, 3)) if (d) {
+    const c = preco.calcular(d, custos, 1);
+    console.log(`   ${preco.duracao(c.segundos)}, ${c.gramas} g, ${i.extention?.modelInfo?.plates?.length} placa(s): ${preco.dinheiro(c.preco, 'BRL', 'pt')}`);
+  }
+}
+console.log('preço: tudo certo');

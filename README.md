@@ -2,7 +2,8 @@
 
 Extensão para Chrome que converte perfis de impressão do MakerWorld (e
 qualquer projeto 3MF do Bambu Studio) em projetos do Anycubic Slicer Next para
-a Anycubic Kobra X. Tudo roda no navegador: não há servidor nem API.
+a Anycubic Kobra X, e mostra uma estimativa do preço de venda de cada perfil sem
+baixar nem fatiar. Tudo roda no navegador: não há servidor nem API.
 
 Política de privacidade: [PRIVACIDADE.md](PRIVACIDADE.md) · Licença: GNU AGPL v3
 
@@ -16,7 +17,7 @@ extensao/                 o que vai para a Chrome Web Store
   perfis/                 perfis da Kobra X, gerados a partir do fatiador
   conteudo/makerworld.js  painel nas páginas de modelo do MakerWorld
   opcoes/                 conversão de arquivo local e preferências
-  comum/                  textos (pt/en), preferências e relatório
+  comum/                  textos (pt/en), preferências, cálculo de preço e relatório
 ferramentas/              scripts de desenvolvimento (Node)
 testes/                   teste em lote com arquivos reais
 marca/                    logo original
@@ -38,12 +39,20 @@ marca/                    logo original
 - As peças são levadas para o centro da mesa de 260 × 260 mm, placa por placa.
 - A geometria e a pintura de cores não são tocadas.
 
+## Preço de venda
+
+- Tempo, peso e licença vêm dos dados que o MakerWorld publica em cada perfil.
+- A conta é a mesma da calculadora de oficinadogrid.com.br (`extensao/comum/preco.js`).
+- Os custos são do usuário, nas preferências; os valores de partida mudam com o idioma.
+- Licenças NC e "Standard Digital File License" aparecem com aviso de que não permitem vender.
+
 ## Desenvolvimento
 
 ```
 node ferramentas/gerar-perfis.cjs                 regenera extensao/perfis a partir do Anycubic Slicer Next instalado
 node ferramentas/converter.cjs entrada.3mf        converte um arquivo e mostra o relatório
 node testes/rodar.cjs "C:\Users\...\Downloads"    converte todos os 3MF de uma pasta e confere o resultado
+node testes/preco.cjs                             confere a conta do preço, as licenças e os textos
 node ferramentas/servidor-teste.cjs               serve a página de opções em http://127.0.0.1:4173/opcoes/opcoes.html
 ```
 

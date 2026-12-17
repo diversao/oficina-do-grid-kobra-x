@@ -5,7 +5,7 @@ Painel: https://chrome.google.com/webstore/devconsole
 
 ## 1. Pacote
 
-Enviar `loja/oficina-do-grid-kobra-x-1.0.0.zip` (gerado por `node ferramentas/empacotar.cjs`).
+Enviar `loja/oficina-do-grid-kobra-x-1.1.0.zip` (gerado por `node ferramentas/empacotar.cjs`).
 
 ## 2. Ficha da loja
 
@@ -36,6 +36,12 @@ O QUE A CONVERSÃO FAZ
 • Só aceita velocidades do autor quando são mais lentas que as da Kobra X.
 • Deixa temperaturas, ventoinhas, retração e torre de purga com os valores da Kobra X.
 • Mostra um relatório do que entrou, do que ficou de fora e dos pontos de atenção.
+
+QUANTO COBRAR
+• Mostra o preço de venda sugerido do perfil aberto, sem baixar nem fatiar.
+• Usa o tempo e o peso publicados no MakerWorld e os seus custos: filamento, energia, mão de obra, embalagem, desgaste e lucro.
+• Avisa quando a licença do modelo não permite vender.
+• É uma estimativa: na Kobra X o tempo pode mudar.
 
 PRIVACIDADE
 Tudo roda no seu navegador. Nenhum arquivo ou dado seu é enviado para servidor. A extensão não tem conta, anúncio nem análise de uso, e só age nas páginas do MakerWorld.
@@ -73,6 +79,12 @@ WHAT THE CONVERSION DOES
 • Leaves temperatures, fans, retraction and the prime tower at the Kobra X values.
 • Shows a report of what was kept, what was left out and what needs attention.
 
+WHAT TO CHARGE
+• Shows the suggested selling price of the open profile, without downloading or slicing.
+• Uses the time and weight published on MakerWorld and your own costs: filament, electricity, labor, packaging, wear and profit.
+• Warns you when the model's license does not allow selling.
+• It is an estimate: time may differ on the Kobra X.
+
 PRIVACY
 Everything runs in your browser. No file or data of yours is sent to any server. The extension has no account, ads or analytics, and only acts on MakerWorld pages.
 
@@ -98,24 +110,26 @@ Independent extension, not affiliated with Anycubic or Bambu Lab. MakerWorld and
 
 As capturas 1 e 3 mostram a interface em português nos dois idiomas; só a captura 2 muda.
 
+As capturas são da versão 1.0.0: falta refazer a 1 (painel) e a 2 (preferências) com o preço de venda.
+
 ## 4. Práticas de privacidade
 
 **Finalidade única (single purpose)**
 
 ```
-Convert 3D-printing project files (3MF) from MakerWorld / Bambu Studio into projects for the Anycubic Kobra X printer, to be opened in Anycubic Slicer Next.
+Convert 3D-printing project files (3MF) from MakerWorld / Bambu Studio into projects for the Anycubic Kobra X printer, to be opened in Anycubic Slicer Next, with an estimate of what each print costs and sells for.
 ```
 
 **Justificativa da permissão `storage`**
 
 ```
-Stores the user's conversion preferences (nozzle size, layer height, which author settings to keep, and whether the panel is collapsed). No personal data is stored.
+Stores the user's conversion preferences (nozzle size, layer height, which author settings to keep, the user's own printing costs used in the price estimate, and whether the panel is collapsed). No personal data is stored.
 ```
 
 **Justificativa da permissão de host (`makerworld.com`, `makerworld.com.cn`)**
 
 ```
-The extension shows a small panel on MakerWorld model pages. When the user clicks "Convert", it requests the selected print profile file from MakerWorld itself (the same request the site's own download button makes, using the user's existing session), converts it locally in the browser and saves the result to the Downloads folder. No data is sent anywhere else.
+The extension shows a small panel on MakerWorld model pages. It reads the print time, weight and license that MakerWorld publishes for the open model to estimate a selling price locally. When the user clicks "Convert", it requests the selected print profile file from MakerWorld itself (the same request the site's own download button makes, using the user's existing session), converts it locally in the browser and saves the result to the Downloads folder. No data is sent anywhere else.
 ```
 
 **Código remoto:** Não, a extensão não usa código remoto.

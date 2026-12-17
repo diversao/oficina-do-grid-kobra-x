@@ -1,7 +1,7 @@
 // Pagina de conversao local e preferencias.
 (() => {
   'use strict';
-  const { OGMotor, OGPreferencias, OGRelatorio, OGTextos } = globalThis;
+  const { OGMotor, OGPreco, OGPreferencias, OGRelatorio, OGTextos } = globalThis;
   const t = OGTextos.t;
 
   // a pagina vem escrita em portugues; em outro idioma troca os textos marcados
@@ -28,6 +28,33 @@
   $('bico').addEventListener('change', (e) => OGPreferencias.gravar({ bico: e.target.value }));
   $('camada').addEventListener('change', (e) => OGPreferencias.gravar({ alturaDeCamada: e.target.value }));
   for (const c of caixas) $(c).addEventListener('change', (e) => OGPreferencias.gravar({ [c]: e.target.checked }));
+
+  // ---------------------------------------------------------------- preco de venda
+  const deFabrica = OGPreco.padroes(OGTextos.idioma());
+  const campos = Object.keys(deFabrica);
+  let custos = { ...deFabrica };
+  const preencher = () => { for (const c of campos) $(c).value = String(custos[c]); };
+  OGPreferencias.ler().then((p) => {
+    $('mostrarPreco').checked = !!p.mostrarPreco;
+    custos = p.custos;
+    preencher();
+  });
+  $('mostrarPreco').addEventListener('change', (e) => OGPreferencias.gravar({ mostrarPreco: e.target.checked }));
+  for (const c of campos) {
+    $(c).addEventListener('change', (e) => {
+      const campo = e.target;
+      // campo vazio ou fora da faixa volta ao ultimo valor bom
+      if (campo.value === '' || !campo.checkValidity()) { campo.value = String(custos[c]); return; }
+      custos[c] = campo.type === 'number' ? Number(campo.value) : campo.value;
+      // guarda so o que difere dos valores de partida
+      OGPreferencias.gravar({ custos: Object.fromEntries(campos.filter((k) => custos[k] !== deFabrica[k]).map((k) => [k, custos[k]])) });
+    });
+  }
+  $('restaurar').addEventListener('click', () => {
+    custos = { ...deFabrica };
+    preencher();
+    OGPreferencias.gravar({ custos: {} });
+  });
 
   // ---------------------------------------------------------------- conversao
   const soltar = $('soltar'), estado = $('estado'), resultado = $('resultado');

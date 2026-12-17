@@ -9,13 +9,16 @@
     suporteDoAutor: true,
     limitarVelocidades: true,
     painelRecolhido: false,
+    mostrarPreco: true,
   });
   const PACOTE = 'perfis/anycubic-kobra-x.json';
 
+  // `custos` guarda so o que o usuario mudou; o resto vem dos valores de partida
   function ler() {
+    const completar = (v) => ({ ...PADRAO, ...v, custos: { ...root.OGPreco.padroes(root.OGTextos.idioma()), ...(v && v.custos) } });
     return new Promise((ok) => {
-      try { chrome.storage.sync.get(PADRAO, (v) => ok({ ...PADRAO, ...(v || {}) })); }
-      catch { ok({ ...PADRAO }); }
+      try { chrome.storage.sync.get({ ...PADRAO, custos: {} }, (v) => ok(completar(v))); }
+      catch { ok(completar({})); }
     });
   }
   function gravar(parcial) {

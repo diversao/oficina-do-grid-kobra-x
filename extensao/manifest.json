@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_nome__",
   "short_name": "Oficina do Grid",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "__MSG_descricao__",
   "default_locale": "en",
   "homepage_url": "https://oficinadogrid.com.br",
@@ -43,6 +43,7 @@
         "comum/textos.js",
         "motor/zip.js",
         "motor/motor.js",
+        "comum/preco.js",
         "comum/preferencias.js",
         "comum/relatorio.js",
         "conteudo/makerworld.js"
