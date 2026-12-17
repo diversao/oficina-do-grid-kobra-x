@@ -81,6 +81,7 @@
     .preco .rotulo { font-size: 12px; color: #b5b5b5; }
     .preco .valor { font-size: 26px; line-height: 1.2; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
     .preco .linha { font-size: 12.5px; color: #cfcfcf; font-variant-numeric: tabular-nums; }
+    .preco .cores { margin-top: 4px; color: #a8a8a8; }
     .preco .unidades { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12.5px; color: #cfcfcf; }
     .preco .contador { display: flex; align-items: center; gap: 4px; }
     .preco .contador b { min-width: 26px; text-align: center; color: #fff; font-variant-numeric: tabular-nums; }
@@ -246,8 +247,9 @@
     if (unidades > 1) resumo.push(el('div', 'linha', t('preco.total', reais(c.preco))));
     resumo.push(
       el('div', 'linha', t('preco.resumo', reais(c.custo), reais(c.lucro))),
-      el('div', 'linha', `${OGPreco.duracao(c.segundos)} · ${Math.round(c.gramas)} g`),
+      el('div', 'linha', `${OGPreco.duracao(c.segundos)} · ${Math.round(c.gramas)} g${dados.impressora ? ' ' + t('preco.impressora', dados.impressora) : ''}`),
     );
+    if (perfil.materialColorCnt > 1) resumo.push(el('div', 'linha cores', t('preco.cores')));
     blocoPreco.replaceChildren(...resumo, linhaUnidades, avisoDaLicenca(modelo.license), conta);
     // o clique em +/- redesenha o bloco: devolve o foco para quem usa teclado
     if (foco) (foco === '+' || menos.disabled ? mais : menos).focus();

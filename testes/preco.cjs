@@ -26,10 +26,22 @@ assert.strictEqual(preco.dadosDoPerfil(null), null);
 assert.strictEqual(preco.dadosDoPerfil({ prediction: 10 }), null);
 assert.deepStrictEqual(
   preco.dadosDoPerfil({ extention: { modelInfo: { plates: [{ prediction: 10, weight: 1 }, { prediction: 20, weight: 2 }] } } }),
-  { segundos: 30, gramas: 3 });
+  { segundos: 30, gramas: 3, impressora: '' });
+// a referencia nao e a impressora do autor: A1 com uma cor, X2D ou H2D com varias
+const deH2C = {
+  prediction: 100, weight: 5, extention: {
+    modelInfo: { compatibility: { devProductName: 'H2C' } },
+    otherCompatibilityModelInfo: [{ devProductName: 'H3C', prediction: 50, weight: 2 }, { devProductName: 'P1S', prediction: 310, weight: 14 }, { devProductName: 'A1', prediction: 300, weight: 12 }, { devProductName: 'H2D', prediction: 200, weight: 8 }],
+  },
+};
+assert.deepStrictEqual(preco.dadosDoPerfil(deH2C), { segundos: 300, gramas: 12, impressora: 'A1' });
+assert.strictEqual(preco.dadosDoPerfil({ ...deH2C, materialColorCnt: 4 }).impressora, 'H2D');
+deH2C.extention.otherCompatibilityModelInfo.length = 1;
+assert.strictEqual(preco.dadosDoPerfil(deH2C).impressora, 'H2C');
 
 const licencas = {
-  nao: ['BY-NC', 'BY-NC-SA', 'BY-NC-ND', 'CC BY-NC 4.0', 'Standard Digital File License'],
+  nao: ['BY-NC', 'BY-NC-SA', 'BY-NC-ND', 'CC BY-NC 4.0', 'Standard Digital File License',
+    'Standard Digital File License - Community Use', 'MakerWorld Exclusive License'],
   credito: ['BY', 'BY-SA', 'BY-ND', 'CC BY-SA 4.0'], sim: ['CC0'], conferir: ['', undefined, 'Licença nova'],
 };
 for (const [esperado, nomes] of Object.entries(licencas)) for (const n of nomes) assert.strictEqual(preco.venda(n), esperado, String(n));
@@ -54,7 +66,7 @@ for (const arquivo of process.argv.slice(2)) {
   console.log(`${m.id} | ${m.license || 'sem licença'} -> ${preco.venda(m.license)} | ${linhas.length} perfis, ${linhas.filter((l) => !l.d).length} sem dados`);
   for (const { i, d } of linhas.slice(0, 3)) if (d) {
     const c = preco.calcular(d, custos, 1);
-    console.log(`   ${preco.duracao(c.segundos)}, ${c.gramas} g, ${i.extention?.modelInfo?.plates?.length} placa(s): ${preco.dinheiro(c.preco, 'BRL', 'pt')}`);
+    console.log(`   ${preco.duracao(c.segundos)}, ${c.gramas} g, ${i.extention?.modelInfo?.plates?.length} placa(s), ${d.impressora}: ${preco.dinheiro(c.preco, 'BRL', 'pt')}`);
   }
 }
 console.log('preço: tudo certo');

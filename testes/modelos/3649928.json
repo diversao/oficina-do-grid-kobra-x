@@ -1,0 +1,214 @@
+{
+ "id": 3649928,
+ "title": "Knitted Jesus",
+ "license": "Standard Digital File License",
+ "defaultInstanceId": 4187398,
+ "instances": [
+  {
+   "id": 4187382,
+   "title": "Separate Parts, 0.12mm layer, 2 walls, 10% infill",
+   "prediction": 13681,
+   "weight": 29,
+   "materialColorCnt": 4,
+   "extention": {
+    "modelInfo": {
+     "compatibility": {
+      "devProductName": "H2C"
+     },
+     "plates": [
+      {
+       "prediction": 4350,
+       "weight": 9
+      },
+      {
+       "prediction": 7210,
+       "weight": 15
+      },
+      {
+       "prediction": 1598,
+       "weight": 4
+      },
+      {
+       "prediction": 523,
+       "weight": 1
+      }
+     ]
+    },
+    "otherCompatibilityModelInfo": [
+     {
+      "devProductName": "X1E",
+      "prediction": 14471,
+      "weight": 31
+     },
+     {
+      "devProductName": "P1S",
+      "prediction": 13811,
+      "weight": 29
+     },
+     {
+      "devProductName": "H2D Pro",
+      "prediction": 13724,
+      "weight": 29
+     },
+     {
+      "devProductName": "H3C",
+      "prediction": 10659,
+      "weight": 26
+     },
+     {
+      "devProductName": "A1",
+      "prediction": 15377,
+      "weight": 29
+     },
+     {
+      "devProductName": "H2S",
+      "prediction": 13741,
+      "weight": 29
+     },
+     {
+      "devProductName": "A1 mini",
+      "prediction": 14656,
+      "weight": 29
+     },
+     {
+      "devProductName": "P1P",
+      "prediction": 13989,
+      "weight": 29
+     },
+     {
+      "devProductName": "H2D",
+      "prediction": 13706,
+      "weight": 29
+     },
+     {
+      "devProductName": "X1",
+      "prediction": 14605,
+      "weight": 31
+     },
+     {
+      "devProductName": "X2D",
+      "prediction": 13647,
+      "weight": 29
+     },
+     {
+      "devProductName": "X1 Carbon",
+      "prediction": 14428,
+      "weight": 31
+     },
+     {
+      "devProductName": "P2S",
+      "prediction": 14110,
+      "weight": 29
+     },
+     {
+      "devProductName": "A2L",
+      "prediction": 14540,
+      "weight": 29
+     },
+     {
+      "devProductName": "P3C",
+      "prediction": 10636,
+      "weight": 26
+     }
+    ]
+   }
+  },
+  {
+   "id": 4187398,
+   "title": "AMS, 0.16mm layer, 2 walls, 10% infill",
+   "prediction": 40785,
+   "weight": 132,
+   "materialColorCnt": 4,
+   "extention": {
+    "modelInfo": {
+     "compatibility": {
+      "devProductName": "A1"
+     },
+     "plates": [
+      {
+       "prediction": 40785,
+       "weight": 132
+      }
+     ]
+    },
+    "otherCompatibilityModelInfo": [
+     {
+      "devProductName": "X1 Carbon",
+      "prediction": 40709,
+      "weight": 138
+     },
+     {
+      "devProductName": "P1P",
+      "prediction": 40657,
+      "weight": 138
+     },
+     {
+      "devProductName": "P2S",
+      "prediction": 36509,
+      "weight": 138
+     },
+     {
+      "devProductName": "H2D Pro",
+      "prediction": 21523,
+      "weight": 86
+     },
+     {
+      "devProductName": "X2D",
+      "prediction": 22512,
+      "weight": 85
+     },
+     {
+      "devProductName": "X1",
+      "prediction": 40732,
+      "weight": 138
+     },
+     {
+      "devProductName": "P1S",
+      "prediction": 40638,
+      "weight": 138
+     },
+     {
+      "devProductName": "H2C",
+      "prediction": 16886,
+      "weight": 50
+     },
+     {
+      "devProductName": "H2S",
+      "prediction": 35145,
+      "weight": 137
+     },
+     {
+      "devProductName": "A2L",
+      "prediction": 34524,
+      "weight": 125
+     },
+     {
+      "devProductName": "A1 mini",
+      "prediction": 42739,
+      "weight": 125
+     },
+     {
+      "devProductName": "H3C",
+      "prediction": 9696,
+      "weight": 44
+     },
+     {
+      "devProductName": "X1E",
+      "prediction": 40087,
+      "weight": 138
+     },
+     {
+      "devProductName": "H2D",
+      "prediction": 22941,
+      "weight": 86
+     },
+     {
+      "devProductName": "P3C",
+      "prediction": 9570,
+      "weight": 44
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -104,13 +104,11 @@ Independent extension, not affiliated with Anycubic or Bambu Lab. MakerWorld and
 | Campo do painel | Arquivo |
 |---|---|
 | Ícone da loja (128 × 128) | `extensao/icones/icone128.png` |
-| Capturas de tela (1280 × 800), português | `loja/imagens/pt/captura-1…3.png` |
-| Capturas de tela (1280 × 800), inglês | `loja/imagens/en/captura-1…3.png` |
+| Capturas de tela (1280 × 800), português | `loja/imagens/pt/captura-1…4.png` |
+| Capturas de tela (1280 × 800), inglês | `loja/imagens/en/captura-1…4.png` |
 | Bloco promocional pequeno (440 × 280) | `loja/imagens/pt/promocional-440x280.png` ou `en/` |
 
-As capturas 1 e 3 mostram a interface em português nos dois idiomas; só a captura 2 muda.
-
-As capturas são da versão 1.0.0: falta refazer a 1 (painel) e a 2 (preferências) com o preço de venda.
+Na captura 1 em inglês, o painel está em inglês sobre a página do MakerWorld em português. A captura 3 é igual nos dois idiomas.
 
 ## 4. Práticas de privacidade
 

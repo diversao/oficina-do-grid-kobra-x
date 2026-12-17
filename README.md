@@ -42,9 +42,10 @@ marca/                    logo original
 ## Preço de venda
 
 - Tempo, peso e licença vêm dos dados que o MakerWorld publica em cada perfil.
+- O site refatia cada perfil para várias Bambu Lab. A conta usa a A1 com uma cor e a X2D ou a H2D com várias; sem nenhuma, a do autor.
 - A conta é a mesma da calculadora de oficinadogrid.com.br (`extensao/comum/preco.js`).
 - Os custos são do usuário, nas preferências; os valores de partida mudam com o idioma.
-- Licenças NC e "Standard Digital File License" aparecem com aviso de que não permitem vender.
+- Licenças NC, "Standard Digital File License" e "MakerWorld Exclusive License" aparecem com aviso de que não permitem vender.
 
 ## Desenvolvimento
 

@@ -1,0 +1,192 @@
+{
+ "id": 40146,
+ "title": "Benchy Bambu Pla Basic",
+ "license": "BY-ND",
+ "defaultInstanceId": 109644,
+ "instances": [
+  {
+   "id": 109644,
+   "title": "14min44s, Bambu PLA Basic, A1",
+   "prediction": 1895,
+   "weight": 12,
+   "materialColorCnt": 1,
+   "extention": {
+    "modelInfo": {
+     "compatibility": {
+      "devProductName": "A1"
+     },
+     "plates": [
+      {
+       "prediction": 1895,
+       "weight": 12
+      }
+     ]
+    },
+    "otherCompatibilityModelInfo": [
+     {
+      "devProductName": "P1S",
+      "prediction": 1661,
+      "weight": 11
+     },
+     {
+      "devProductName": "X1 Carbon",
+      "prediction": 1713,
+      "weight": 11
+     },
+     {
+      "devProductName": "A1 mini",
+      "prediction": 1986,
+      "weight": 11
+     },
+     {
+      "devProductName": "P1P",
+      "prediction": 2084,
+      "weight": 11
+     },
+     {
+      "devProductName": "X1E",
+      "prediction": 1727,
+      "weight": 11
+     },
+     {
+      "devProductName": "X1",
+      "prediction": 2139,
+      "weight": 11
+     },
+     {
+      "devProductName": "H2S",
+      "prediction": 1636,
+      "weight": 11
+     },
+     {
+      "devProductName": "H2C",
+      "prediction": 1657,
+      "weight": 11
+     },
+     {
+      "devProductName": "P2S",
+      "prediction": 1726,
+      "weight": 11
+     },
+     {
+      "devProductName": "A2L",
+      "prediction": 1951,
+      "weight": 11
+     },
+     {
+      "devProductName": "X2D",
+      "prediction": 1621,
+      "weight": 11
+     },
+     {
+      "devProductName": "H2D",
+      "prediction": 1738,
+      "weight": 11
+     },
+     {
+      "devProductName": "H2D Pro",
+      "prediction": 1739,
+      "weight": 11
+     },
+     {
+      "devProductName": "H3C",
+      "prediction": 1760,
+      "weight": 11
+     },
+     {
+      "devProductName": "P3C",
+      "prediction": 1662,
+      "weight": 11
+     }
+    ]
+   }
+  },
+  {
+   "id": 40704,
+   "title": "12min42s, Bambu PLA Basic, A1 mini",
+   "prediction": 1661,
+   "weight": 13,
+   "materialColorCnt": 1,
+   "extention": {
+    "modelInfo": {
+     "compatibility": {
+      "devProductName": "A1 mini"
+     },
+     "plates": [
+      {
+       "prediction": 1661,
+       "weight": 13
+      }
+     ]
+    },
+    "otherCompatibilityModelInfo": [
+     {
+      "devProductName": "P1S",
+      "prediction": 1637,
+      "weight": 11
+     },
+     {
+      "devProductName": "A1",
+      "prediction": 2088,
+      "weight": 11
+     },
+     {
+      "devProductName": "X1 Carbon",
+      "prediction": 1687,
+      "weight": 12
+     },
+     {
+      "devProductName": "P1P",
+      "prediction": 2047,
+      "weight": 11
+     },
+     {
+      "devProductName": "X1E",
+      "prediction": 1703,
+      "weight": 12
+     },
+     {
+      "devProductName": "X2D",
+      "prediction": 1638,
+      "weight": 11
+     },
+     {
+      "devProductName": "H2S",
+      "prediction": 1657,
+      "weight": 11
+     },
+     {
+      "devProductName": "A2L",
+      "prediction": 1957,
+      "weight": 11
+     },
+     {
+      "devProductName": "P2S",
+      "prediction": 1740,
+      "weight": 11
+     },
+     {
+      "devProductName": "H2C",
+      "prediction": 1670,
+      "weight": 11
+     },
+     {
+      "devProductName": "H2D",
+      "prediction": 1685,
+      "weight": 11
+     },
+     {
+      "devProductName": "H3C",
+      "prediction": 1693,
+      "weight": 11
+     },
+     {
+      "devProductName": "P3C",
+      "prediction": 1582,
+      "weight": 11
+     }
+    ]
+   }
+  }
+ ]
+}

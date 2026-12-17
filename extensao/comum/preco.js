@@ -18,14 +18,35 @@
 
   const numero = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
 
+  // O MakerWorld refatia cada perfil para varias Bambu Lab, e em pecas de varias
+  // cores o resultado muda muito por causa da purga. Com uma cor a conta usa a A1.
+  // Com varias, a X2D ou a H2D: num perfil de 4 cores (4187398) a Kobra X deu
+  // 6h23 e 96,5 g no Anycubic Slicer Next; X2D 6h15 e 85 g, A1 11h20 e 132 g.
+  // Sem nenhuma da lista, vale a do autor.
+  const VARIAS_CORES = ['X2D', 'H2D', 'H2D Pro'];
+  const UMA_COR = ['A1', 'A1 mini', 'P1S', 'P1P', 'X1 Carbon', 'X1', 'X1E', 'P2S'];
+
   // Tempo (segundos) e peso (gramas) do perfil; null quando o site nao informa.
   function dadosDoPerfil(perfil) {
     if (!perfil) return null;
-    const placas = perfil.extention?.modelInfo?.plates || [];
-    const somar = (campo) => placas.reduce((total, p) => total + numero(p[campo]), 0);
-    const segundos = numero(perfil.prediction) || somar('prediction');
-    const gramas = numero(perfil.weight) || somar('weight');
-    return segundos && gramas ? { segundos, gramas } : null;
+    const ext = perfil.extention || {};
+    const ler = (o, modelo, impressora) => {
+      const placas = modelo?.plates || [];
+      const somar = (campo) => placas.reduce((total, p) => total + numero(p[campo]), 0);
+      const segundos = numero(o.prediction) || somar('prediction');
+      const gramas = numero(o.weight) || somar('weight');
+      return segundos && gramas ? { segundos, gramas, impressora: impressora || '' } : null;
+    };
+    const opcoes = [
+      ler(perfil, ext.modelInfo, ext.modelInfo?.compatibility?.devProductName),
+      ...(ext.otherCompatibilityModelInfo || []).map((o) => ler(o, o.modelInfo, o.devProductName)),
+    ].filter(Boolean);
+    const ordem = perfil.materialColorCnt > 1 ? [...VARIAS_CORES, ...UMA_COR] : UMA_COR;
+    for (const nome of ordem) {
+      const achada = opcoes.find((o) => o.impressora === nome);
+      if (achada) return achada;
+    }
+    return opcoes[0] || null;
   }
 
   function calcular(dados, custos, unidades) {
@@ -60,7 +81,7 @@
   // 'sim' = pode; 'conferir' = licenca ausente ou desconhecida.
   function venda(licenca) {
     const l = String(licenca || '').trim().toUpperCase().replace(/^CC[ -]+/, '').replace(/[\s_]+/g, '-');
-    if (/(^|-)NC(-|$)/.test(l) || /^STANDARD-DIGITAL-FILE/.test(l)) return 'nao';
+    if (/(^|-)NC(-|$)/.test(l) || /STANDARD-DIGITAL-FILE|EXCLUSIVE/.test(l)) return 'nao';
     if (/^CC0/.test(l)) return 'sim';
     if (/^BY(-SA|-ND)?(-\d\.\d)?$/.test(l)) return 'credito';
     return 'conferir';
