@@ -1,7 +1,9 @@
 # Gera loja/preencher.html: os campos do painel da Chrome Web Store na ordem
 # em que aparecem, cada um com um botao de copiar. Os textos vem da ficha.
-# uso: python ferramentas/gerar-guia-preenchimento.py
-import os, re, html
+# uso: python ferramentas/gerar-guia-preenchimento.py [--atualizacao]
+# Com --atualizacao traz so o que muda numa versao nova e junta o pacote e as
+# capturas em loja/enviar.
+import glob, html, json, os, re, shutil, sys
 
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ficha = open(os.path.join(RAIZ, 'loja', 'FICHA-DA-LOJA.md'), encoding='utf-8').read()
@@ -15,7 +17,7 @@ TESTE = '''No account or login is needed to test the conversion itself.
 1. Click the extension icon in the toolbar: the options page opens.
 2. Drop any Bambu Studio .3mf project on "Drop a 3MF here". The converted file is saved to Downloads and a report is shown.
 
-On makerworld.com: open any model page (for example https://makerworld.com/en/models/3649928). A small "Oficina do Grid" panel appears at the bottom right. Clicking "Convert to Kobra X" needs a signed-in MakerWorld account (free), because MakerWorld only releases downloads to signed-in users.'''
+On makerworld.com: open any model page (for example https://makerworld.com/en/models/3649928). A small "Oficina do Grid" panel appears at the bottom right. Clicking "Convert to Kobra X" needs a signed-in MakerWorld account (free), because MakerWorld only releases downloads to signed-in users. The suggested selling price on the panel needs no account: it uses the print time and weight published on the page and the costs set in the options page.'''
 
 def campo(titulo, texto, nota=''):
     return f'''<div class="campo"><div class="cab"><h3>{html.escape(titulo)}</h3><button>Copiar</button></div>
@@ -31,7 +33,7 @@ partes = [
  escolha('Categoria', 'Produtividade → <b>Ferramentas</b>', 'Na lista aparece como "Ferramentas", dentro do grupo Produtividade.'),
  escolha('Idioma', 'Português (Brasil)', 'O pacote já traz inglês como idioma padrão. Para preencher a ficha em inglês, troque o idioma no seletor do topo da ficha e cole a descrição abaixo.'),
  arquivo('Ícone da Store (128 × 128)', os.path.join(pasta, '1-icone-da-store-128.png')),
- arquivo('Capturas de tela — português (as 3 da pasta)', os.path.join(pasta, 'portugues'), 'Envie as três imagens, na ordem do nome.'),
+ arquivo('Capturas de tela — português (as 4 da pasta)', os.path.join(pasta, 'portugues'), 'Envie as quatro imagens, na ordem do nome.'),
  arquivo('Bloco promocional pequeno (440 × 280)', os.path.join(pasta, '3-bloco-promocional-pequeno-440x280.png')),
  arquivo('Bloco promocional em letreiro (1400 × 560) — opcional', os.path.join(pasta, '4-letreiro-1400x560.png')),
  escolha('Vídeo promocional', 'Deixar em branco'),
@@ -40,7 +42,7 @@ partes = [
  escolha('Conteúdo adulto', 'Não'),
  '<h3 class="sub">Ficha em inglês (depois de trocar o idioma para English)</h3>',
  campo('Description — English', desc_en),
- arquivo('Capturas de tela — inglês (as 3 da pasta)', os.path.join(pasta, 'ingles')),
+ arquivo('Capturas de tela — inglês (as 4 da pasta)', os.path.join(pasta, 'ingles')),
 
  '<h2>2. Práticas de privacidade</h2>',
  campo('Descrição da finalidade única', finalidade),
@@ -63,6 +65,35 @@ partes = [
  '<h2>5. Enviar</h2>',
  '<div class="campo"><p class="valor">Clique em <b>Salvar rascunho</b> e depois em <b>Enviar para análise</b>. Se o botão estiver cinza, clique em "Por que não consigo enviar?" para ver o campo que falta.</p></div>',
 ]
+
+if '--atualizacao' in sys.argv:
+    versao = json.load(open(os.path.join(RAIZ, 'extensao', 'manifest.json'), encoding='utf-8'))['version']
+    pacote = os.path.join(RAIZ, 'loja', f'oficina-do-grid-kobra-x-{versao}.zip')
+    shutil.rmtree(pasta, ignore_errors=True)
+    for idioma, nome in (('pt', 'portugues'), ('en', 'ingles')):
+        os.makedirs(os.path.join(pasta, nome))
+        for imagem in sorted(glob.glob(os.path.join(RAIZ, 'loja', 'imagens', idioma, 'captura-*.png'))): shutil.copy(imagem, os.path.join(pasta, nome))
+    shutil.copy(pacote, pasta)
+    trocar = 'Apague as capturas antigas e envie as quatro da pasta, na ordem do nome.'
+    partes = [
+     f'<h2>1. Pacote {versao}</h2>',
+     arquivo('Novo pacote', os.path.join(pasta, os.path.basename(pacote)), 'No menu do item, abra "Pacote" e envie um novo pacote.'),
+     '<h2>2. Ficha da loja em português</h2>',
+     campo('Descrição — Português (Brasil)', desc_pt, 'Apague a descrição atual e cole esta.'),
+     arquivo('Capturas de tela — português', os.path.join(pasta, 'portugues'), trocar),
+     '<h2>3. Ficha da loja em inglês <small>(troque o idioma no topo da ficha)</small></h2>',
+     campo('Description — English', desc_en, 'Apague a descrição atual e cole esta.'),
+     arquivo('Capturas de tela — inglês', os.path.join(pasta, 'ingles'), trocar),
+     '<h2>4. Práticas de privacidade</h2>',
+     campo('Descrição da finalidade única', finalidade),
+     campo('Justificativa da permissão "storage"', just_storage),
+     campo('Justificativa da permissão de host', just_host),
+     escolha('O resto desta aba', 'Não muda: sem código remoto, nenhum dado coletado e as três declarações marcadas.'),
+     '<h2>5. Instruções de teste</h2>',
+     campo('Instruções adicionais', TESTE),
+     '<h2>6. Enviar</h2>',
+     '<div class="campo"><p class="valor">Clique em <b>Salvar rascunho</b> e depois em <b>Enviar para análise</b>.</p></div>',
+    ]
 
 pagina = '''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Preencher a Chrome Web Store — Oficina do Grid</title>
 <style>
