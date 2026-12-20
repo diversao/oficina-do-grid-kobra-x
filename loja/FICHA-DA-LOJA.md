@@ -115,7 +115,7 @@ Na captura 1 em inglês, o painel está em inglês sobre a página do MakerWorld
 **Finalidade única (single purpose)**
 
 ```
-Convert 3D-printing project files (3MF) from MakerWorld / Bambu Studio into projects for the Anycubic Kobra X printer, to be opened in Anycubic Slicer Next, with an estimate of what each print costs and sells for.
+Companion for Anycubic Kobra X print shops: convert 3D-printing project files (3MF) from MakerWorld / Bambu Studio into Anycubic Slicer Next projects for the Kobra X, estimate what each print costs and sells for, and (optionally) connect the user's Anycubic cloud account to the Oficina do Grid dashboard to follow their printers' progress.
 ```
 
 **Justificativa da permissão `storage`**
@@ -130,9 +130,15 @@ Stores the user's conversion preferences (nozzle size, layer height, which autho
 The extension shows a small panel on MakerWorld model pages. It reads the print time, weight and license that MakerWorld publishes for the open model to estimate a selling price locally. When the user clicks "Convert", it requests the selected print profile file from MakerWorld itself (the same request the site's own download button makes, using the user's existing session), converts it locally in the browser and saves the result to the Downloads folder. No data is sent anywhere else.
 ```
 
+**Justificativa da permissão de host (`cloud-universe.anycubic.com`) e do script no painel (`oficinadogrid.com.br/painel`)** — a partir da 1.2.0
+
+```
+Optional feature, started only by the user: in the Oficina do Grid dashboard the user clicks "Connect Anycubic account". The extension then opens the Anycubic cloud website; the user signs in there (the password is typed only on Anycubic's own page and is never read). The extension reads the session code that the Anycubic site itself stores in localStorage ("XX-Token") and hands it to the dashboard tab that asked for it, so the dashboard can show the progress of the user's own printers. The script on oficinadogrid.com.br/painel only announces that the extension is installed and relays this request; it reads nothing else from the page. Outside a pending request (kept for at most 15 minutes in session storage), nothing is read on either site.
+```
+
 **Código remoto:** Não, a extensão não usa código remoto.
 
-**Uso de dados:** não marcar nenhuma categoria de dados coletados. Marcar as três declarações:
+**Uso de dados:** a partir da 1.2.0, marcar **Informações de autenticação** (o código de sessão da Anycubic, entregue ao painel da Oficina do Grid só quando a pessoa pede a conexão). Nenhuma outra categoria. Marcar as três declarações:
 - não vendo nem transfiro dados de usuários a terceiros;
 - não uso nem transfiro dados para finalidades alheias à função única do item;
 - não uso nem transfiro dados para determinar capacidade de crédito ou para empréstimos.
