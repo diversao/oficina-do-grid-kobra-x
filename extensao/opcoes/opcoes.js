@@ -46,8 +46,7 @@
       // campo vazio ou fora da faixa volta ao ultimo valor bom
       if (campo.value === '' || !campo.checkValidity()) { campo.value = String(custos[c]); return; }
       custos[c] = campo.type === 'number' ? Number(campo.value) : campo.value;
-      // guarda so o que difere dos valores de partida
-      OGPreferencias.gravar({ custos: Object.fromEntries(campos.filter((k) => custos[k] !== deFabrica[k]).map((k) => [k, custos[k]])) });
+      OGPreferencias.gravarCustos(custos);
     });
   }
   $('restaurar').addEventListener('click', () => {

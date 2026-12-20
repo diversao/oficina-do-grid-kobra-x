@@ -27,6 +27,21 @@
   const VARIAS_CORES = ['X2D', 'H2D', 'H2D Pro'];
   const UMA_COR = ['A1', 'A1 mini', 'P1S', 'P1P', 'X1 Carbon', 'X1', 'X1E', 'P2S'];
 
+  // faixa aceita em cada custo; os que nao estao aqui vao de zero para cima
+  const FAIXAS = { falhasPct: [0, 90], ajusteTempoPct: [-90, 500] };
+  // Numero digitado a mao: aceita virgula ou ponto e separador de milhar do
+  // idioma ("4.500" e 4500 em portugues). Vazio, invalido ou fora da faixa: null.
+  function lerCusto(chave, texto, idioma) {
+    let s = String(texto).replace(/[^\d.,-]/g, '');
+    const milhar = idioma === 'en' ? ',' : '.', decimal = idioma === 'en' ? '.' : ',';
+    const agrupado = new RegExp(`^-?[1-9]\\d{0,2}(\\${milhar}\\d{3})+(\\${decimal}\\d*)?$`);
+    if (agrupado.test(s)) s = s.split(milhar).join('');
+    s = s.replace(',', '.');
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    const n = Number(s), [min, max] = FAIXAS[chave] || [0, 1e7];
+    return n >= min && n <= max ? n : null;
+  }
+
   // Tempo (segundos) e peso (gramas) do perfil; null quando o site nao informa.
   function dadosDoPerfil(perfil) {
     if (!perfil) return null;
@@ -114,7 +129,7 @@
     return new Intl.NumberFormat(idioma === 'en' ? 'en-US' : 'pt-BR', { maximumFractionDigits: 2 }).format(gramas / 1000) + ' kg';
   }
 
-  const api = { padroes, dadosDoPerfil, calcular, venda, dinheiro, duracao, peso, MAXIMO };
+  const api = { padroes, dadosDoPerfil, calcular, venda, dinheiro, duracao, peso, lerCusto, MAXIMO };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.OGPreco = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -45,7 +45,7 @@ marca/                    logo original
 - O site refatia cada perfil para várias Bambu Lab. A conta usa a A1 com uma cor e a X2D ou a H2D com várias; sem nenhuma, a do autor.
 - A conta é a mesma da calculadora de oficinadogrid.com.br (`extensao/comum/preco.js`).
 - A quantidade a vender multiplica o total; as peças que já saem juntas de uma impressão dividem o custo dela.
-- Os custos são do usuário, nas preferências; os valores de partida mudam com o idioma.
+- Os custos são do usuário, em "Ver e alterar a conta" no painel ou nas preferências; os valores de partida mudam com o idioma.
 - Licenças NC, "Standard Digital File License" e "MakerWorld Exclusive License" aparecem com aviso de que não permitem vender.
 
 ## Desenvolvimento

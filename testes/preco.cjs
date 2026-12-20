@@ -52,6 +52,13 @@ assert.strictEqual(preco.dadosDoPerfil({ ...deH2C, materialColorCnt: 4 }).impres
 deH2C.extention.otherCompatibilityModelInfo.length = 1;
 assert.strictEqual(preco.dadosDoPerfil(deH2C).impressora, 'H2C');
 
+// numeros digitados no painel
+for (const [texto, idioma, esperado] of [['120', 'pt', 120], ['95,5', 'pt', 95.5], ['95.5', 'pt', 95.5], ['4.500', 'pt', 4500], ['4.500,75', 'pt', 4500.75],
+  ['0.250', 'pt', 0.25], ['0,25', 'pt', 0.25], ['R$ 89,90', 'pt', 89.9], ['4,500', 'en', 4500], ['4,500.5', 'en', 4500.5], ['0', 'pt', 0], ['12,', 'pt', 12],
+  ['', 'pt', null], ['abc', 'pt', null], ['-5', 'pt', null], ['1,2,3', 'pt', null]]) assert.strictEqual(preco.lerCusto('precoKg', texto, idioma), esperado, texto);
+assert.strictEqual(preco.lerCusto('ajusteTempoPct', '-10', 'pt'), -10);
+assert.strictEqual(preco.lerCusto('falhasPct', '95', 'pt'), null);
+
 const licencas = {
   nao: ['BY-NC', 'BY-NC-SA', 'BY-NC-ND', 'CC BY-NC 4.0', 'Standard Digital File License',
     'Standard Digital File License - Community Use', 'MakerWorld Exclusive License'],

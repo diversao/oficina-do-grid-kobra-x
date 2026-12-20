@@ -26,6 +26,11 @@
       try { chrome.storage.sync.set(parcial, () => ok()); } catch { ok(); }
     });
   }
+  // guarda so o que difere dos valores de partida
+  function gravarCustos(custos) {
+    const partida = root.OGPreco.padroes(root.OGTextos.idioma());
+    return gravar({ custos: Object.fromEntries(Object.keys(partida).filter((k) => custos[k] !== partida[k]).map((k) => [k, custos[k]])) });
+  }
   // so o que o motor entende
   function paraOMotor(p) {
     return {
@@ -57,5 +62,5 @@
     return `${base} - Kobra X.3mf`;
   }
 
-  root.OGPreferencias = { PADRAO, ler, gravar, paraOMotor, carregarPacote, salvarArquivo, nomeConvertido };
+  root.OGPreferencias = { PADRAO, ler, gravar, gravarCustos, paraOMotor, carregarPacote, salvarArquivo, nomeConvertido };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

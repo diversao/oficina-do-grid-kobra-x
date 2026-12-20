@@ -78,6 +78,7 @@
     .perfil { font-size: 12px; color: #9a9a9a; margin-bottom: 4px; }
     .titulo { font-weight: 600; color: #fff; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .preco { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #2c2c2c; border-radius: 8px; background: #1b1b1b; }
+    .preco .resumo { position: sticky; top: -12px; z-index: 1; margin: -10px -12px 0; padding: 10px 12px 4px; border-radius: 8px; background: #1b1b1b; }
     .preco .rotulo { font-size: 12px; color: #b5b5b5; }
     .preco .valor { font-size: 26px; line-height: 1.2; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
     .preco .linha { font-size: 12.5px; color: #cfcfcf; font-variant-numeric: tabular-nums; }
@@ -86,7 +87,7 @@
     .preco .contador { display: flex; align-items: center; gap: 4px; }
     .preco .numero { all: unset; box-sizing: border-box; width: 46px; height: 26px; border-radius: 6px; text-align: center; background: #111; border: 1px solid #3a3a3a; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
     .preco .numero:focus { border-color: #ee5206; }
-    .preco .total { font-size: 14px; font-weight: 700; color: #fff; }
+    .preco .cada { font-size: 14px; font-weight: 700; color: #fff; }
     .preco .passo { all: unset; box-sizing: border-box; cursor: pointer; width: 26px; height: 26px; border-radius: 6px; text-align: center; line-height: 26px; background: #2a2a2a; color: #fff; font-size: 16px; }
     .preco .passo:hover { background: #3a3a3a; }
     .preco .passo[disabled] { color: #6a6a6a; cursor: default; background: #222; }
@@ -95,12 +96,18 @@
     .preco .licenca.pode { border-color: #7fd18a; }
     .preco details { margin-top: 8px; font-size: 12.5px; }
     .preco summary { cursor: pointer; color: #d6d6d6; font-weight: 600; }
-    .preco ul { list-style: none; margin: 6px 0 0; padding: 0; }
-    .preco li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; color: #bdbdbd; }
-    .preco li span:last-child { color: #fff; font-variant-numeric: tabular-nums; }
+    .preco .conta { display: grid; grid-template-columns: minmax(0, 1fr) 64px 70px; align-items: center; gap: 5px 8px; margin-top: 8px; color: #cfcfcf; line-height: 1.25; }
+    .preco .conta output { text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+    .preco .conta .cab { font-size: 11.5px; color: #9a9a9a; text-align: right; }
+    .preco .conta .cab:first-child { text-align: left; }
+    .preco .conta .numero { width: 64px; }
+    .preco .conta .numero.ruim { border-color: #ff8f8f; }
+    .preco .conta select { grid-column: 1 / -1; box-sizing: border-box; width: 100%; height: 28px; padding: 0 6px; border-radius: 6px; background: #111; border: 1px solid #3a3a3a; color: #fff; font: inherit; }
+    .preco .conta select:focus { outline: none; border-color: #ee5206; }
+    .preco .conta .soma { border-top: 1px solid #2c2c2c; padding-top: 5px; color: #fff; font-weight: 700; }
     .preco p { margin: 6px 0 0; color: #9a9a9a; }
-    .preco .ajustar { all: unset; cursor: pointer; margin-top: 6px; color: #ff8a4c; text-decoration: underline; }
-    .preco .passo:focus-visible, .preco summary:focus-visible, .preco .ajustar:focus-visible { outline: 2px solid #ee5206; outline-offset: 2px; }
+    .preco .restaurar { all: unset; cursor: pointer; margin-top: 6px; color: #ff8a4c; text-decoration: underline; }
+    .preco .passo:focus-visible, .preco summary:focus-visible, .preco .restaurar:focus-visible { outline: 2px solid #ee5206; outline-offset: 2px; }
     .botao {
       all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center;
       padding: 11px 14px; border-radius: 8px; background: #ee5206; color: #fff; font: inherit; font-weight: 700;
@@ -190,6 +197,18 @@
   // ------------------------------------------------------------------ preco de venda
 
   const pedidoPorPerfil = new Map(); // so enquanto a pagina estiver aberta
+  // cada custo editavel e a parte da conta que ele muda (so o primeiro mostra o valor)
+  const CUSTOS_NA_CONTA = [
+    ['precoKg', 'filamento'], ['maoDeObraHora', 'maoDeObra'], ['maoDeObraMin'], ['embalagem', 'embalagem'],
+    ['kwh', 'energia'], ['potenciaW'], ['precoImpressora', 'desgaste'], ['vidaUtilH'], ['manutencaoHora'],
+    ['ajusteTempoPct'], ['falhasPct', 'reserva'],
+  ];
+  let custosNaTela = null; // os custos que o painel esta mostrando
+  let gravacao = 0;
+  function guardarCustos(ja) {
+    clearTimeout(gravacao);
+    gravacao = setTimeout(() => { gravacao = 0; OGPreferencias.gravarCustos(custosNaTela); }, ja ? 0 : 500);
+  }
   let contaAberta = false;
 
   function avisoDaLicenca(licenca) {
@@ -201,6 +220,8 @@
 
   async function mostrarPreco() {
     const prefs = await OGPreferencias.ler();
+    if (gravacao) prefs.custos = custosNaTela; // ainda ha mudanca para gravar
+    custosNaTela = prefs.custos;
     const perfil = modelo && String(modelo.id) === idDoModelo() ? perfilEscolhido(modelo) : null;
     blocoPreco.hidden = !prefs.mostrarPreco || !perfil;
     if (blocoPreco.hidden) return;
@@ -215,19 +236,18 @@
     const reais = (v) => OGPreco.dinheiro(v, prefs.custos.moeda, idioma);
 
     // so o resumo e a conta sao refeitos: os campos ficam, para nao perder o foco ao digitar
-    const resumo = el('div');
+    const resumo = el('div', 'resumo');
     resumo.setAttribute('aria-live', 'polite');
-    const tituloConta = el('summary');
-    const lista = el('ul');
+    const valores = {}; // onde aparece o valor de cada parte da conta
     const calcular = () => {
       const c = OGPreco.calcular(dados, prefs.custos, pedido.quantidade, pedido.porImpressao);
       const varias = c.quantidade > 1, porPeca = varias || c.porImpressao > 1;
       const impressoes = c.impressoes > 1 ? t('preco.impressoes', c.impressoes) : t('preco.umaImpressao');
       const linhas = [
-        el('div', 'rotulo', t(porPeca ? 'preco.porUnidade' : 'preco.sugerido')),
-        el('div', 'valor', reais(c.precoUnidade)),
+        el('div', 'rotulo', varias ? t('preco.total', c.quantidade) : t(porPeca ? 'preco.porUnidade' : 'preco.sugerido')),
+        el('div', 'valor', reais(c.pedido.preco)),
       ];
-      if (varias) linhas.push(el('div', 'linha total', t('preco.total', c.quantidade, reais(c.pedido.preco))));
+      if (varias) linhas.push(el('div', 'linha cada', t('preco.cada', reais(c.precoUnidade))));
       linhas.push(
         el('div', 'linha', t('preco.resumo', reais(c.pedido.custo), reais(c.pedido.lucro))),
         el('div', 'linha', `${porPeca ? impressoes + ' · ' : ''}${OGPreco.duracao(c.pedido.segundos)} · ${OGPreco.peso(c.pedido.gramas, idioma)}${dados.impressora ? ' ' + t('preco.impressora', dados.impressora) : ''}`),
@@ -236,13 +256,13 @@
       if (perfil.materialColorCnt > 1) linhas.push(el('div', 'linha cores', t('preco.cores')));
       resumo.replaceChildren(...linhas);
 
-      tituloConta.textContent = t(porPeca ? 'preco.contaPeca' : 'preco.conta');
-      lista.replaceChildren(...Object.entries(c.partes).map(([chave, valor]) => {
-        const item = el('li');
-        item.append(el('span', '', t('preco.' + chave)), el('span', '', reais(valor / c.porImpressao)));
-        return item;
-      }));
+      const custo = c.custo / c.porImpressao;
+      const mostrados = { custo, lucro: c.precoUnidade - custo };
+      for (const [parte, valor] of Object.entries(c.partes)) mostrados[parte] = valor / c.porImpressao;
+      for (const [parte, saida] of Object.entries(valores)) saida.textContent = reais(mostrados[parte]);
     };
+    // as teclas digitadas no painel nao podem acionar atalhos do site
+    const isolarTeclas = (e) => { for (const tipo of ['keydown', 'keypress', 'keyup']) e.addEventListener(tipo, (ev) => ev.stopPropagation()); };
 
     const campo = (qual) => {
       const nome = t('preco.' + qual);
@@ -264,8 +284,7 @@
       entrada.addEventListener('focus', () => entrada.select());
       entrada.addEventListener('input', () => { entrada.value = entrada.value.replace(/\D/g, ''); mudar(entrada.value); });
       entrada.addEventListener('blur', () => { entrada.value = pedido[qual]; });
-      // as teclas digitadas aqui nao podem acionar atalhos do site
-      for (const tipo of ['keydown', 'keypress', 'keyup']) entrada.addEventListener(tipo, (e) => e.stopPropagation());
+      isolarTeclas(entrada);
       const contador = el('div', 'contador');
       contador.append(botoes[0], entrada, botoes[1]);
       const linha = el('div', 'unidades');
@@ -277,10 +296,50 @@
     const conta = el('details');
     conta.open = contaAberta;
     conta.addEventListener('toggle', () => { contaAberta = conta.open; });
-    const ajustar = el('button', 'ajustar', t('preco.ajustar'));
-    ajustar.addEventListener('click', abrirPreferencias);
-    conta.append(tituloConta, lista, el('p', '', t('preco.nota')), ajustar);
+    const grade = el('div', 'conta');
+    const formatar = (n) => new Intl.NumberFormat(idioma === 'en' ? 'en-US' : 'pt-BR', { maximumFractionDigits: 4 }).format(n);
+    const saida = (parte, classe) => (valores[parte] = el('output', classe));
+    const custo = (chave, parte) => {
+      const nome = t('custos.' + chave);
+      const entrada = el('input', 'numero');
+      Object.assign(entrada, { type: 'text', inputMode: 'decimal', maxLength: 12, value: formatar(prefs.custos[chave]) });
+      entrada.dataset.custo = chave;
+      entrada.setAttribute('aria-label', nome);
+      entrada.addEventListener('focus', () => entrada.select());
+      entrada.addEventListener('input', () => {
+        const n = OGPreco.lerCusto(chave, entrada.value, idioma);
+        entrada.classList.toggle('ruim', n === null && entrada.value.trim() !== '');
+        if (n === null) return; // vazio ou invalido: a conta segue com o ultimo valor bom
+        prefs.custos[chave] = n;
+        calcular();
+        guardarCustos();
+      });
+      entrada.addEventListener('blur', () => { entrada.value = formatar(prefs.custos[chave]); entrada.classList.remove('ruim'); });
+      isolarTeclas(entrada);
+      grade.append(el('span', '', nome), entrada, parte ? saida(parte) : el('span'));
+    };
+    grade.append(el('span', 'cab', t('preco.seusValores')), el('span'), el('span', 'cab', t('preco.naPeca')));
+    for (const [chave, parte] of CUSTOS_NA_CONTA) custo(chave, parte);
+    grade.append(el('span', 'soma', t('preco.custoTotal')), el('span', 'soma', '\u00a0'), saida('custo', 'soma'));
+    const tipo = el('select');
+    tipo.setAttribute('aria-label', t('custos.tipoDeLucro'));
+    for (const v of ['acrescimo', 'margem']) { const o = el('option', '', t('preco.lucro') + ': ' + t('custos.' + v).toLowerCase()); o.value = v; tipo.append(o); }
+    tipo.value = prefs.custos.tipoDeLucro;
+    tipo.addEventListener('change', () => { prefs.custos.tipoDeLucro = tipo.value; calcular(); guardarCustos(); });
+    isolarTeclas(tipo);
+    grade.append(tipo);
+    custo('lucroPct', 'lucro');
+
+    const restaurar = el('button', 'restaurar', t('custos.restaurar'));
+    restaurar.addEventListener('click', () => {
+      const { moeda } = prefs.custos;
+      custosNaTela = { ...OGPreco.padroes(idioma), moeda };
+      guardarCustos(true);
+      mostrarPreco();
+    });
+    conta.append(el('summary', '', t('preco.conta')), grade, el('p', '', t('preco.salvo')), el('p', '', t('preco.nota')), restaurar);
     blocoPreco.replaceChildren(resumo, campo('quantidade'), campo('porImpressao'), avisoDaLicenca(modelo.license), conta);
+    calcular();
   }
 
   // ------------------------------------------------------------------ estado da pagina
@@ -288,6 +347,19 @@
   let modelo = null;
   let chaveAtual = '';
   let ocupado = false;
+
+  // Duas copias instaladas (a da loja e a da pasta): so a mais nova aparece.
+  // As versoes ate a 1.2.1 nao dizem qual sao, entao contam como mais velhas.
+  const VERSAO = chrome.runtime.getManifest().version;
+  hospedeiro.dataset.versao = VERSAO;
+  const esconder = (e, sim) => (sim ? e.style.setProperty('display', 'none', 'important') : e.style.removeProperty('display'));
+  function umPainelSo() {
+    const todos = [...document.querySelectorAll('[id="oficina-do-grid"]')];
+    if (todos.length < 2) { esconder(hospedeiro, false); return; }
+    const peso = (e) => (e.dataset.versao || '0').split('.').reduce((n, p) => n * 1000 + Number(p), 0);
+    const escolhido = todos.reduce((a, b) => (peso(b) > peso(a) ? b : a));
+    for (const e of todos) esconder(e, e !== escolhido);
+  }
 
   async function atualizar() {
     const id = idDoModelo();
@@ -297,6 +369,7 @@
       return;
     }
     if (!hospedeiro.isConnected) document.documentElement.appendChild(hospedeiro);
+    umPainelSo();
     const chave = id + location.hash;
     if (chave === chaveAtual || ocupado) return;
     chaveAtual = chave;
@@ -363,7 +436,15 @@
 
   OGPreferencias.ler().then((p) => { mostrar(!!p.painelRecolhido); atualizar(); });
   // custos mudados na pagina de preferencias aparecem na hora
-  chrome.storage.onChanged.addListener((m) => { if (modelo && (m.custos || m.mostrarPreco)) mostrarPreco(); });
+  // (o eco do que foi digitado aqui nao redesenha, para nao tirar a pessoa do campo)
+  chrome.storage.onChanged.addListener((m) => {
+    if (!modelo || !(m.custos || m.mostrarPreco)) return;
+    if (m.custos && !m.mostrarPreco && custosNaTela) {
+      const novos = { ...OGPreco.padroes(OGTextos.idioma()), ...m.custos.newValue };
+      if (gravacao || Object.keys(novos).every((k) => novos[k] === custosNaTela[k])) return;
+    }
+    mostrarPreco();
+  });
   // o MakerWorld troca de pagina sem recarregar: acompanha o endereco
   window.addEventListener('hashchange', atualizar);
   window.addEventListener('popstate', atualizar);
