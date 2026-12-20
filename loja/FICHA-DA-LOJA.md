@@ -43,8 +43,13 @@ QUANTO COBRAR
 • Avisa quando a licença do modelo não permite vender.
 • É uma estimativa: na Kobra X o tempo pode mudar.
 
+SUAS IMPRESSORAS NO PAINEL (OPCIONAL)
+• Quem usa o painel gratuito de oficinadogrid.com.br pode conectar a conta da nuvem Anycubic com um clique.
+• O painel passa a mostrar o andamento real de cada impressora: percentual, tempo que falta e camada.
+• Você entra na sua conta no próprio site da Anycubic; a senha nunca passa pela extensão.
+
 PRIVACIDADE
-Tudo roda no seu navegador. Nenhum arquivo ou dado seu é enviado para servidor. A extensão não tem conta, anúncio nem análise de uso, e só age nas páginas do MakerWorld.
+A conversão e o preço rodam no seu navegador: nenhum arquivo é enviado para servidor. A extensão não tem anúncio nem análise de uso. Ela só age nas páginas do MakerWorld e, quando você pede a conexão no painel da Oficina do Grid, no site da nuvem Anycubic, para entregar ao painel o login que o próprio site guarda.
 
 BOM SABER
 • Funciona com projetos do Bambu Studio (perfis do MakerWorld). Arquivos 3MF só com a malha são convertidos com os padrões da impressora.
@@ -85,8 +90,13 @@ WHAT TO CHARGE
 • Warns you when the model's license does not allow selling.
 • It is an estimate: time may differ on the Kobra X.
 
+YOUR PRINTERS IN THE DASHBOARD (OPTIONAL)
+• If you use the free oficinadogrid.com.br dashboard, you can connect your Anycubic cloud account in one click.
+• The dashboard then shows each printer's real progress: percent, time left and layer.
+• You sign in on Anycubic's own website; your password never goes through the extension.
+
 PRIVACY
-Everything runs in your browser. No file or data of yours is sent to any server. The extension has no account, ads or analytics, and only acts on MakerWorld pages.
+Conversion and pricing run in your browser: no file is sent to any server. The extension has no ads or analytics. It only acts on MakerWorld pages and, when you ask for the connection in the Oficina do Grid dashboard, on the Anycubic cloud website, to hand the dashboard the sign-in the site itself stores.
 
 GOOD TO KNOW
 • Works with Bambu Studio projects (MakerWorld profiles). 3MF files with geometry only are converted using the printer defaults.

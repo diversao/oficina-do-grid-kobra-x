@@ -8,7 +8,7 @@ import glob, html, json, os, re, shutil, sys
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ficha = open(os.path.join(RAIZ, 'loja', 'FICHA-DA-LOJA.md'), encoding='utf-8').read()
 blocos = [b.strip() for b in re.findall(r'```\n(.*?)```', ficha, re.S)]
-desc_pt, desc_en, finalidade, just_storage, just_host, url_privacidade = blocos[:6]
+desc_pt, desc_en, finalidade, just_storage, just_host, just_anycubic, url_privacidade = blocos[:7]
 pasta = os.path.join(RAIZ, 'loja', 'enviar')
 REPO = 'https://github.com/diversao/oficina-do-grid-kobra-x'
 
@@ -17,7 +17,9 @@ TESTE = '''No account or login is needed to test the conversion itself.
 1. Click the extension icon in the toolbar: the options page opens.
 2. Drop any Bambu Studio .3mf project on "Drop a 3MF here". The converted file is saved to Downloads and a report is shown.
 
-On makerworld.com: open any model page (for example https://makerworld.com/en/models/3649928). A small "Oficina do Grid" panel appears at the bottom right. Clicking "Convert to Kobra X" needs a signed-in MakerWorld account (free), because MakerWorld only releases downloads to signed-in users. The suggested selling price on the panel needs no account: it uses the print time and weight published on the page and the costs set in the options page.'''
+On makerworld.com: open any model page (for example https://makerworld.com/en/models/3649928). A small "Oficina do Grid" panel appears at the bottom right. Clicking "Convert to Kobra X" needs a signed-in MakerWorld account (free), because MakerWorld only releases downloads to signed-in users. The suggested selling price on the panel needs no account: it uses the print time and weight published on the page and the costs set in the options page.
+
+Optional Anycubic connection (new in 1.2.0): it needs a free account at https://oficinadogrid.com.br and an Anycubic cloud account with a printer. In the dashboard, open "Impressoras" and click "Conectar conta Anycubic". The extension opens cloud-universe.anycubic.com; after signing in there, the tab closes and the dashboard lists the printers with their progress. Without an Anycubic printer the list is simply empty.'''
 
 def campo(titulo, texto, nota=''):
     return f'''<div class="campo"><div class="cab"><h3>{html.escape(titulo)}</h3><button>Copiar</button></div>
@@ -48,8 +50,9 @@ partes = [
  campo('Descrição da finalidade única', finalidade),
  campo('Justificativa da permissão "storage"', just_storage),
  campo('Justificativa da permissão de host', just_host),
+ campo('Justificativa das permissões da Anycubic e do painel', just_anycubic, 'Se o painel pedir uma justificativa por site, use este texto para cloud-universe.anycubic.com e oficinadogrid.com.br.'),
  escolha('Você usa código remoto?', '<b>Não</b>, não estou usando código remoto'),
- escolha('Uso de dados — o que a extensão coleta', 'Não marcar nenhuma caixa'),
+ escolha('Uso de dados — o que a extensão coleta', 'Marcar só <b>Informações de autenticação</b>', 'É o login da Anycubic que a extensão entrega ao painel da Oficina do Grid quando a pessoa pede a conexão.'),
  escolha('Declarações', 'Marcar as <b>três</b> caixas (não vendo dados, não uso para outra finalidade, não uso para crédito)'),
  campo('URL da política de privacidade', url_privacidade),
 
@@ -88,7 +91,8 @@ if '--atualizacao' in sys.argv:
      campo('Descrição da finalidade única', finalidade),
      campo('Justificativa da permissão "storage"', just_storage),
      campo('Justificativa da permissão de host', just_host),
-     escolha('O resto desta aba', 'Não muda: sem código remoto, nenhum dado coletado e as três declarações marcadas.'),
+     campo('Justificativa das permissões da Anycubic e do painel', just_anycubic, 'Novo nesta versão. Se o painel pedir uma justificativa por site, use este texto para cloud-universe.anycubic.com e oficinadogrid.com.br.'),
+     escolha('Uso de dados', 'Muda nesta versão: marcar <b>Informações de autenticação</b>. Continua sem código remoto e com as três declarações marcadas.'),
      '<h2>5. Instruções de teste</h2>',
      campo('Instruções adicionais', TESTE),
      '<h2>6. Enviar</h2>',
