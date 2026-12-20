@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_nome__",
   "short_name": "Oficina do Grid",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "__MSG_descricao__",
   "default_locale": "en",
   "homepage_url": "https://oficinadogrid.com.br",

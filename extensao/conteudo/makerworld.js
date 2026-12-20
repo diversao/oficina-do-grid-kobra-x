@@ -84,7 +84,9 @@
     .preco .cores { margin-top: 4px; color: #a8a8a8; }
     .preco .unidades { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12.5px; color: #cfcfcf; }
     .preco .contador { display: flex; align-items: center; gap: 4px; }
-    .preco .contador b { min-width: 26px; text-align: center; color: #fff; font-variant-numeric: tabular-nums; }
+    .preco .numero { all: unset; box-sizing: border-box; width: 46px; height: 26px; border-radius: 6px; text-align: center; background: #111; border: 1px solid #3a3a3a; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .preco .numero:focus { border-color: #ee5206; }
+    .preco .total { font-size: 14px; font-weight: 700; color: #fff; }
     .preco .passo { all: unset; box-sizing: border-box; cursor: pointer; width: 26px; height: 26px; border-radius: 6px; text-align: center; line-height: 26px; background: #2a2a2a; color: #fff; font-size: 16px; }
     .preco .passo:hover { background: #3a3a3a; }
     .preco .passo[disabled] { color: #6a6a6a; cursor: default; background: #222; }
@@ -187,7 +189,7 @@
 
   // ------------------------------------------------------------------ preco de venda
 
-  const unidadesPorPerfil = new Map(); // so enquanto a pagina estiver aberta
+  const pedidoPorPerfil = new Map(); // so enquanto a pagina estiver aberta
   let contaAberta = false;
 
   function avisoDaLicenca(licenca) {
@@ -197,7 +199,7 @@
     return el('div', 'licenca' + classe, t(chave, licenca));
   }
 
-  async function mostrarPreco(foco) {
+  async function mostrarPreco() {
     const prefs = await OGPreferencias.ler();
     const perfil = modelo && String(modelo.id) === idDoModelo() ? perfilEscolhido(modelo) : null;
     blocoPreco.hidden = !prefs.mostrarPreco || !perfil;
@@ -207,52 +209,78 @@
       blocoPreco.replaceChildren(el('div', 'linha', t('preco.semDados')), avisoDaLicenca(modelo.license));
       return;
     }
-    const unidades = unidadesPorPerfil.get(perfil.id) || 1;
-    const c = OGPreco.calcular(dados, prefs.custos, unidades);
-    const reais = (v) => OGPreco.dinheiro(v, prefs.custos.moeda, OGTextos.idioma());
+    const pedido = pedidoPorPerfil.get(perfil.id) || { quantidade: 1, porImpressao: 1 };
+    pedidoPorPerfil.set(perfil.id, pedido);
+    const idioma = OGTextos.idioma();
+    const reais = (v) => OGPreco.dinheiro(v, prefs.custos.moeda, idioma);
 
-    const contador = el('div', 'contador');
-    const passo = (rotulo, sinal, novo) => {
-      const b = el('button', 'passo', sinal);
-      b.setAttribute('aria-label', rotulo);
-      b.disabled = novo < 1 || novo > 999;
-      b.addEventListener('click', () => { unidadesPorPerfil.set(perfil.id, novo); mostrarPreco(sinal); });
-      return b;
+    // so o resumo e a conta sao refeitos: os campos ficam, para nao perder o foco ao digitar
+    const resumo = el('div');
+    resumo.setAttribute('aria-live', 'polite');
+    const tituloConta = el('summary');
+    const lista = el('ul');
+    const calcular = () => {
+      const c = OGPreco.calcular(dados, prefs.custos, pedido.quantidade, pedido.porImpressao);
+      const varias = c.quantidade > 1, porPeca = varias || c.porImpressao > 1;
+      const impressoes = c.impressoes > 1 ? t('preco.impressoes', c.impressoes) : t('preco.umaImpressao');
+      const linhas = [
+        el('div', 'rotulo', t(porPeca ? 'preco.porUnidade' : 'preco.sugerido')),
+        el('div', 'valor', reais(c.precoUnidade)),
+      ];
+      if (varias) linhas.push(el('div', 'linha total', t('preco.total', c.quantidade, reais(c.pedido.preco))));
+      linhas.push(
+        el('div', 'linha', t('preco.resumo', reais(c.pedido.custo), reais(c.pedido.lucro))),
+        el('div', 'linha', `${porPeca ? impressoes + ' · ' : ''}${OGPreco.duracao(c.pedido.segundos)} · ${OGPreco.peso(c.pedido.gramas, idioma)}${dados.impressora ? ' ' + t('preco.impressora', dados.impressora) : ''}`),
+      );
+      if (varias && c.sobram) linhas.push(el('div', 'linha cores', t('preco.sobram', c.sobram)));
+      if (perfil.materialColorCnt > 1) linhas.push(el('div', 'linha cores', t('preco.cores')));
+      resumo.replaceChildren(...linhas);
+
+      tituloConta.textContent = t(porPeca ? 'preco.contaPeca' : 'preco.conta');
+      lista.replaceChildren(...Object.entries(c.partes).map(([chave, valor]) => {
+        const item = el('li');
+        item.append(el('span', '', t('preco.' + chave)), el('span', '', reais(valor / c.porImpressao)));
+        return item;
+      }));
     };
-    const menos = passo(t('preco.menos'), '−', unidades - 1);
-    const mais = passo(t('preco.mais'), '+', unidades + 1);
-    const total = el('b', '', String(unidades));
-    total.setAttribute('aria-live', 'polite');
-    contador.append(menos, total, mais);
-    const linhaUnidades = el('div', 'unidades');
-    linhaUnidades.append(el('span', '', t('preco.unidades')), contador);
+
+    const campo = (qual) => {
+      const nome = t('preco.' + qual);
+      const entrada = el('input', 'numero');
+      Object.assign(entrada, { type: 'text', inputMode: 'numeric', maxLength: 4, value: pedido[qual] });
+      entrada.setAttribute('aria-label', nome);
+      const botoes = [-1, 1].map((passo) => {
+        const b = el('button', 'passo', passo < 0 ? '−' : '+');
+        b.setAttribute('aria-label', t(passo < 0 ? 'preco.menos' : 'preco.mais', nome));
+        b.addEventListener('click', () => { mudar(pedido[qual] + passo); entrada.value = pedido[qual]; });
+        return b;
+      });
+      const mudar = (valor) => {
+        pedido[qual] = Math.min(OGPreco.MAXIMO, Math.max(1, Math.round(Number(valor)) || 1));
+        botoes[0].disabled = pedido[qual] <= 1;
+        botoes[1].disabled = pedido[qual] >= OGPreco.MAXIMO;
+        calcular();
+      };
+      entrada.addEventListener('focus', () => entrada.select());
+      entrada.addEventListener('input', () => { entrada.value = entrada.value.replace(/\D/g, ''); mudar(entrada.value); });
+      entrada.addEventListener('blur', () => { entrada.value = pedido[qual]; });
+      // as teclas digitadas aqui nao podem acionar atalhos do site
+      for (const tipo of ['keydown', 'keypress', 'keyup']) entrada.addEventListener(tipo, (e) => e.stopPropagation());
+      const contador = el('div', 'contador');
+      contador.append(botoes[0], entrada, botoes[1]);
+      const linha = el('div', 'unidades');
+      linha.append(el('span', '', nome), contador);
+      mudar(pedido[qual]);
+      return linha;
+    };
 
     const conta = el('details');
     conta.open = contaAberta;
     conta.addEventListener('toggle', () => { contaAberta = conta.open; });
-    const lista = el('ul');
-    for (const [chave, valor] of Object.entries(c.partes)) {
-      const item = el('li');
-      item.append(el('span', '', t('preco.' + chave)), el('span', '', reais(valor)));
-      lista.appendChild(item);
-    }
     const ajustar = el('button', 'ajustar', t('preco.ajustar'));
     ajustar.addEventListener('click', abrirPreferencias);
-    conta.append(el('summary', '', t('preco.conta')), lista, el('p', '', t('preco.nota')), ajustar);
-
-    const resumo = [
-      el('div', 'rotulo', t(unidades > 1 ? 'preco.porUnidade' : 'preco.sugerido')),
-      el('div', 'valor', reais(c.precoUnidade)),
-    ];
-    if (unidades > 1) resumo.push(el('div', 'linha', t('preco.total', reais(c.preco))));
-    resumo.push(
-      el('div', 'linha', t('preco.resumo', reais(c.custo), reais(c.lucro))),
-      el('div', 'linha', `${OGPreco.duracao(c.segundos)} · ${Math.round(c.gramas)} g${dados.impressora ? ' ' + t('preco.impressora', dados.impressora) : ''}`),
-    );
-    if (perfil.materialColorCnt > 1) resumo.push(el('div', 'linha cores', t('preco.cores')));
-    blocoPreco.replaceChildren(...resumo, linhaUnidades, avisoDaLicenca(modelo.license), conta);
-    // o clique em +/- redesenha o bloco: devolve o foco para quem usa teclado
-    if (foco) (foco === '+' || menos.disabled ? mais : menos).focus();
+    conta.append(tituloConta, lista, el('p', '', t('preco.nota')), ajustar);
+    blocoPreco.replaceChildren(resumo, campo('quantidade'), campo('porImpressao'), avisoDaLicenca(modelo.license), conta);
   }
 
   // ------------------------------------------------------------------ estado da pagina

@@ -16,6 +16,7 @@
   };
   const padroes = (idioma) => ({ ...(PADROES[idioma] || PADROES.pt) });
 
+  const MAXIMO = 9999; // pecas num pedido ou numa impressao
   const numero = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
 
   // O MakerWorld refatia cada perfil para varias Bambu Lab, e em pecas de varias
@@ -49,8 +50,12 @@
     return opcoes[0] || null;
   }
 
-  function calcular(dados, custos, unidades) {
-    const un = Math.max(1, Math.round(numero(unidades)) || 1);
+  // quantidade: pecas que a pessoa vai vender (multiplica o total).
+  // porImpressao: pecas que ja saem juntas de uma impressao do perfil (divide o
+  // custo da impressao). `partes`, custo, preco e lucro sao de UMA impressao.
+  function calcular(dados, custos, quantidade, porImpressao) {
+    const inteiro = (v) => Math.min(MAXIMO, Math.max(1, Math.round(numero(v)) || 1));
+    const qtd = inteiro(quantidade), por = inteiro(porImpressao);
     // o ajuste pode ser negativo (impressora mais rapida que a do autor)
     const ajuste = Math.max(-90, Number(custos.ajusteTempoPct) || 0);
     const horas = dados.segundos / 3600 * (1 + ajuste / 100);
@@ -71,9 +76,17 @@
     const preco = custos.tipoDeLucro === 'margem'
       ? custo / (1 - Math.min(lucro, 99) / 100)
       : custo * (1 + lucro / 100);
+    // arredonda o preco da peca antes de multiplicar, para o total bater na calculadora
+    const precoUnidade = Math.round(preco / por * 100) / 100;
+    const impressoes = Math.ceil(qtd / por);
+    const total = precoUnidade * qtd, custoTotal = custo / por * qtd;
     return {
-      partes, custo, preco, lucro: preco - custo, unidades: un, precoUnidade: preco / un,
-      segundos: horas * 3600, gramas: dados.gramas,
+      partes, custo, preco, lucro: preco - custo, segundos: horas * 3600, gramas: dados.gramas,
+      quantidade: qtd, porImpressao: por, impressoes, sobram: impressoes * por - qtd, precoUnidade,
+      pedido: {
+        preco: total, custo: custoTotal, lucro: total - custoTotal,
+        segundos: horas * 3600 * impressoes, gramas: dados.gramas * impressoes,
+      },
     };
   }
 
@@ -96,7 +109,12 @@
     return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
   }
 
-  const api = { padroes, dadosDoPerfil, calcular, venda, dinheiro, duracao };
+  function peso(gramas, idioma) {
+    if (gramas < 1000) return `${Math.round(gramas)} g`;
+    return new Intl.NumberFormat(idioma === 'en' ? 'en-US' : 'pt-BR', { maximumFractionDigits: 2 }).format(gramas / 1000) + ' kg';
+  }
+
+  const api = { padroes, dadosDoPerfil, calcular, venda, dinheiro, duracao, peso, MAXIMO };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.OGPreco = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

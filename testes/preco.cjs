@@ -14,7 +14,20 @@ const custos = preco.padroes('pt');
 let r = preco.calcular({ segundos: 1895, gramas: 12 }, custos, 1);
 perto(r.custo, 12.144); perto(r.preco, 24.288);
 perto(Object.values(r.partes).reduce((a, b) => a + b, 0), r.custo);
-perto(preco.calcular({ segundos: 1895, gramas: 12 }, custos, 4).precoUnidade, r.preco / 4);
+// vender mais pecas multiplica; pecas que ja saem juntas da impressao dividem
+perto(preco.calcular({ segundos: 1895, gramas: 12 }, custos, 1, 4).precoUnidade, r.preco / 4);
+perto(preco.calcular({ segundos: 1895, gramas: 12 }, custos, 4).precoUnidade, r.preco);
+// bandeja de 35 g e 1 h 11 min: vender 50 nao pode derrubar o preco da peca
+const bandeja = preco.calcular({ segundos: 4260, gramas: 35 }, custos, 50);
+perto(bandeja.precoUnidade, preco.calcular({ segundos: 4260, gramas: 35 }, custos).precoUnidade);
+perto(bandeja.pedido.preco, bandeja.precoUnidade * 50);
+perto(bandeja.pedido.preco - bandeja.pedido.custo, bandeja.pedido.lucro);
+assert.deepStrictEqual([bandeja.impressoes, bandeja.sobram, bandeja.pedido.gramas, bandeja.pedido.segundos], [50, 0, 1750, 213000]);
+const dez = preco.calcular({ segundos: 3600, gramas: 40 }, custos, 10, 4);
+assert.deepStrictEqual([dez.impressoes, dez.sobram, dez.pedido.gramas], [3, 2, 120]);
+for (const ruim of [0, -3, 'x', NaN, undefined]) assert.strictEqual(preco.calcular({ segundos: 60, gramas: 1 }, custos, ruim, ruim).impressoes, 1);
+assert.strictEqual(preco.peso(1750, 'pt'), '1,75 kg');
+assert.strictEqual(preco.peso(35, 'pt'), '35 g');
 r = preco.calcular({ segundos: 3600, gramas: 100 }, { ...custos, tipoDeLucro: 'margem', lucroPct: 50 }, 1);
 perto(r.preco, r.custo * 2);
 perto(preco.calcular({ segundos: 3600, gramas: 1 }, { ...custos, ajusteTempoPct: -10 }, 1).segundos, 3240);
