@@ -1,5 +1,6 @@
 // Servidor local para testar a pagina de opcoes e o painel fora da extensao.
 // O painel abre em /pt/models/40146 ou /pt/models/3649928 (testes/modelos).
+// A conta do site e simulada com dados inventados; ?semlogin=1 simula quem nao entrou.
 // Parametros: ?l=en-US muda o idioma, ?titulo= troca o nome do perfil,
 // ?limpo=1 deixa o fundo transparente. Com OG_SEM_SEGOE=1 no ambiente, serve a
 // pagina com a fonte reserva, para sistemas que nao tem a Segoe UI em negrito.
@@ -14,6 +15,7 @@ const CHROME_FALSO = `<script>(() => {
   window.chrome = {
     i18n: { getUILanguage: () => new URLSearchParams(location.search).get('l') || 'pt-BR' },
     runtime: { getURL: (p) => '/' + p, getManifest: () => ({ version: '${JSON.parse(fs.readFileSync(path.join(raiz, 'manifest.json'), 'utf8')).version}' }), sendMessage: () => open('/opcoes/opcoes.html' + location.search) },
+    permissions: { request: async () => true, remove: async () => true },
     storage: {
       onChanged: { addListener: (f) => ouvintes.push(f) },
       sync: {
@@ -26,6 +28,17 @@ const CHROME_FALSO = `<script>(() => {
         },
       },
     },
+  };
+  const CONTA = {
+    '/api/me': { user: { name: 'Oficina Exemplo' }, settings: { kwhPrice: 1.12, laborRate: 40, failPct: 8, profitPct: 120, profitType: 'acrescimo' } },
+    '/api/printers': [{ name: 'Kobra da bancada', model: 'Anycubic Kobra X', powerW: 150, price: 3200, lifeH: 5000, maintenanceH: 0.3 }, { name: 'A1 Mini', model: 'Bambu Lab A1 Mini', powerW: 80, price: 2500, lifeH: 6000, maintenanceH: 0.2 }],
+    '/api/filaments': [{ material: 'PLA', priceKg: 95 }, { material: 'PLA', priceKg: 105 }, { material: 'PETG', priceKg: 130 }],
+  };
+  const deVerdade = window.fetch;
+  window.fetch = async (u, o) => {
+    const site = String(u).startsWith('https://oficinadogrid.com.br') && new URL(u).pathname;
+    if (!site) return deVerdade(u, o);
+    return new URLSearchParams(location.search).has('semlogin') ? new Response('{}', { status: 401 }) : Response.json(CONTA[site]);
   };
 })();</script>`;
 // o painel usa shadow DOM fechado: aqui ele abre, para dar para inspecionar

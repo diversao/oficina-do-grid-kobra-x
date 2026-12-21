@@ -8,7 +8,7 @@ import glob, html, json, os, re, shutil, sys
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ficha = open(os.path.join(RAIZ, 'loja', 'FICHA-DA-LOJA.md'), encoding='utf-8').read()
 blocos = [b.strip() for b in re.findall(r'```\n(.*?)```', ficha, re.S)]
-desc_pt, desc_en, finalidade, just_storage, just_host, just_anycubic, url_privacidade = blocos[:7]
+desc_pt, desc_en, finalidade, just_storage, just_host, just_anycubic, just_conta, url_privacidade = blocos[:8]
 pasta = os.path.join(RAIZ, 'loja', 'enviar')
 REPO = 'https://github.com/diversao/oficina-do-grid-kobra-x'
 
@@ -17,7 +17,9 @@ TESTE = '''No account or login is needed to test the conversion itself.
 1. Click the extension icon in the toolbar: the options page opens.
 2. Drop any Bambu Studio .3mf project on "Drop a 3MF here". The converted file is saved to Downloads and a report is shown.
 
-On makerworld.com: open any model page (for example https://makerworld.com/en/models/3649928). A small "Oficina do Grid" panel appears at the bottom right. Clicking "Convert to Kobra X" needs a signed-in MakerWorld account (free), because MakerWorld only releases downloads to signed-in users. The suggested selling price on the panel needs no account: it uses the print time and weight published on the page and the costs set in the options page.
+On makerworld.com: open any model page (for example https://makerworld.com/en/models/3649928). A small "Oficina do Grid" panel appears at the bottom right. Clicking "Convert to Kobra X" needs a signed-in MakerWorld account (free), because MakerWorld only releases downloads to signed-in users. The suggested selling price on the panel needs no account: it uses the print time and weight published on the page, the printer chosen on the panel (each one has its own speed factor) and the costs set on the panel or in the options page.
+
+Optional cost import (new in 1.3.0): in the options page, "Bring from my account" asks for optional access to oficinadogrid.com.br and reads the costs, printers and filaments of a signed-in Oficina do Grid account. Without an account it only shows a message asking to sign in.
 
 Optional Anycubic connection (new in 1.2.0): it needs a free account at https://oficinadogrid.com.br and an Anycubic cloud account with a printer. In the dashboard, open "Impressoras" and click "Conectar conta Anycubic". The extension opens cloud-universe.anycubic.com; after signing in there, the tab closes and the dashboard lists the printers with their progress. Without an Anycubic printer the list is simply empty.'''
 
@@ -51,6 +53,7 @@ partes = [
  campo('Justificativa da permissão "storage"', just_storage),
  campo('Justificativa da permissão de host', just_host),
  campo('Justificativa das permissões da Anycubic e do painel', just_anycubic, 'Se o painel pedir uma justificativa por site, use este texto para cloud-universe.anycubic.com e oficinadogrid.com.br.'),
+ campo('Justificativa da permissão opcional (oficinadogrid.com.br)', just_conta, 'Se o painel não tiver um campo só para ela, junte este texto ao da permissão de host.'),
  escolha('Você usa código remoto?', '<b>Não</b>, não estou usando código remoto'),
  escolha('Uso de dados — o que a extensão coleta', 'Marcar só <b>Informações de autenticação</b>', 'É o login da Anycubic que a extensão entrega ao painel da Oficina do Grid quando a pessoa pede a conexão.'),
  escolha('Declarações', 'Marcar as <b>três</b> caixas (não vendo dados, não uso para outra finalidade, não uso para crédito)'),
@@ -92,6 +95,7 @@ if '--atualizacao' in sys.argv:
      campo('Justificativa da permissão "storage"', just_storage),
      campo('Justificativa da permissão de host', just_host),
      campo('Justificativa das permissões da Anycubic e do painel', just_anycubic, 'Novo nesta versão. Se o painel pedir uma justificativa por site, use este texto para cloud-universe.anycubic.com e oficinadogrid.com.br.'),
+     campo('Justificativa da permissão opcional (oficinadogrid.com.br)', just_conta, 'Novo nesta versão. Se o painel não tiver um campo só para ela, junte este texto ao da permissão de host.'),
      escolha('Uso de dados', 'Muda nesta versão: marcar <b>Informações de autenticação</b>. Continua sem código remoto e com as três declarações marcadas.'),
      '<h2>5. Instruções de teste</h2>',
      campo('Instruções adicionais', TESTE),

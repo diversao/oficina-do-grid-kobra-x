@@ -4,28 +4,35 @@
 (function (root) {
   'use strict';
 
-  // Valores de partida por idioma; o usuario troca nas preferencias.
-  // potenciaW e o consumo medio da Kobra X imprimindo, nao a potencia da fonte.
-  const COMUNS = {
-    potenciaW: 140, vidaUtilH: 6000, maoDeObraMin: 15, falhasPct: 5,
-    tipoDeLucro: 'acrescimo', lucroPct: 100, ajusteTempoPct: 0,
+  const Impressoras = root.OGImpressoras || require('./impressoras.js');
+
+  // Valores de partida por idioma; o usuario troca no painel, nas preferencias ou
+  // traz da conta. Os da impressora (MAQUINA) ficam guardados por impressora.
+  const COMUNS = { maoDeObraMin: 15, insumos: 0, falhasPct: 5, tipoDeLucro: 'acrescimo', lucroPct: 100 };
+  const GERAIS = {
+    pt: { ...COMUNS, moeda: 'BRL', precoKg: 120, kwh: 0.95, maoDeObraHora: 30, embalagem: 2 },
+    en: { ...COMUNS, moeda: 'USD', precoKg: 20, kwh: 0.17, maoDeObraHora: 15, embalagem: 1 },
   };
-  const PADROES = {
-    pt: { ...COMUNS, moeda: 'BRL', precoKg: 120, kwh: 0.95, maoDeObraHora: 30, embalagem: 2, precoImpressora: 4500, manutencaoHora: 0.25 },
-    en: { ...COMUNS, moeda: 'USD', precoKg: 20, kwh: 0.17, maoDeObraHora: 15, embalagem: 1, precoImpressora: 400, manutencaoHora: 0.05 },
+  const MAQUINA = {
+    pt: { vidaUtilH: 6000, ajusteTempoPct: 0, precoImpressora: 4500, manutencaoHora: 0.25 },
+    en: { vidaUtilH: 6000, ajusteTempoPct: 0, precoImpressora: 400, manutencaoHora: 0.05 },
   };
-  const padroes = (idioma) => ({ ...(PADROES[idioma] || PADROES.pt) });
+  const DA_MAQUINA = ['potenciaW', 'precoImpressora', 'vidaUtilH', 'manutencaoHora', 'ajusteTempoPct'];
+  // materiais com preco proprio; sem preco, vale o do filamento comum (precoKg)
+  const MATERIAIS = ['PETG', 'ABS', 'ASA', 'TPU'];
+  const padroesGerais = (idioma) => ({ ...(GERAIS[idioma] || GERAIS.pt) });
+  const padroesDaMaquina = (idioma, id) => ({ potenciaW: Impressoras.porId(id || Impressoras.PADRAO).potenciaW || 120, ...(MAQUINA[idioma] || MAQUINA.pt) });
+  // tudo o que a conta usa, com os valores de partida da impressora escolhida
+  const padroes = (idioma, id) => ({ ...padroesGerais(idioma), ...padroesDaMaquina(idioma, id) });
 
   const MAXIMO = 9999; // pecas num pedido ou numa impressao
   const numero = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
 
-  // O MakerWorld refatia cada perfil para varias Bambu Lab, e em pecas de varias
-  // cores o resultado muda muito por causa da purga. Com uma cor a conta usa a A1.
-  // Com varias, a X2D ou a H2D: num perfil de 4 cores (4187398) a Kobra X deu
-  // 6h23 e 96,5 g no Anycubic Slicer Next; X2D 6h15 e 85 g, A1 11h20 e 132 g.
-  // Sem nenhuma da lista, vale a do autor.
-  const VARIAS_CORES = ['X2D', 'H2D', 'H2D Pro'];
-  const UMA_COR = ['A1', 'A1 mini', 'P1S', 'P1P', 'X1 Carbon', 'X1', 'X1E', 'P2S'];
+  // Com varias cores, a purga muda tudo. Num perfil de 4 cores (4187398) a Kobra X
+  // deu 6h23 e 96,5 g no Anycubic Slicer Next; X2D 6h15 e 85 g, A1 11h20 e 132 g.
+  // Por isso a Kobra X parte da X2D ou da H2D; as outras, da A1 (ou outra de bico unico).
+  const DE_BICO_UNICO = ['A1', 'A1 mini', 'P1S', 'P1P', 'X1 Carbon', 'P2S'];
+  const KOBRA_X_VARIAS_CORES = ['X2D', 'H2D'];
 
   // faixa aceita em cada custo; os que nao estao aqui vao de zero para cima
   const FAIXAS = { falhasPct: [0, 90], ajusteTempoPct: [-90, 500] };
@@ -42,27 +49,48 @@
     return n >= min && n <= max ? n : null;
   }
 
-  // Tempo (segundos) e peso (gramas) do perfil; null quando o site nao informa.
-  function dadosDoPerfil(perfil) {
+  // Tempo (segundos) e peso (gramas) do perfil na impressora escolhida; null quando
+  // o site nao informa. `exato`: o MakerWorld fatiou para essa mesma impressora;
+  // senao, o tempo de `base` vezes o fator de velocidade medido (impressoras.js).
+  function dadosDoPerfil(perfil, idImpressora) {
     if (!perfil) return null;
     const ext = perfil.extention || {};
-    const ler = (o, modelo, impressora) => {
+    const ler = (o, modelo, nome) => {
       const placas = modelo?.plates || [];
       const somar = (campo) => placas.reduce((total, p) => total + numero(p[campo]), 0);
       const segundos = numero(o.prediction) || somar('prediction');
       const gramas = numero(o.weight) || somar('weight');
-      return segundos && gramas ? { segundos, gramas, impressora: impressora || '' } : null;
+      return segundos && gramas ? { segundos, gramas, base: nome || '', filamentos: o.instanceFilaments || perfil.instanceFilaments || [] } : null;
     };
     const opcoes = [
       ler(perfil, ext.modelInfo, ext.modelInfo?.compatibility?.devProductName),
       ...(ext.otherCompatibilityModelInfo || []).map((o) => ler(o, o.modelInfo, o.devProductName)),
     ].filter(Boolean);
-    const ordem = perfil.materialColorCnt > 1 ? [...VARIAS_CORES, ...UMA_COR] : UMA_COR;
-    for (const nome of ordem) {
-      const achada = opcoes.find((o) => o.impressora === nome);
-      if (achada) return achada;
+    if (!opcoes.length) return null;
+
+    const alvo = Impressoras.porId(idImpressora || Impressoras.PADRAO);
+    const achar = (nomes) => nomes.map((n) => opcoes.find((o) => o.base === n)).find(Boolean);
+    const propria = alvo.mw && achar([alvo.mw]);
+    if (propria) return { ...propria, exato: true };
+    if (alvo.id === 'anycubickobrax' && perfil.materialColorCnt > 1) {
+      const proxima = achar(KOBRA_X_VARIAS_CORES);
+      if (proxima) return { ...proxima, exato: false };
     }
-    return opcoes[0] || null;
+    const base = achar(DE_BICO_UNICO) || opcoes[0];
+    const fatorDaBase = Impressoras.porMakerWorld(base.base)?.fator || 1;
+    return { ...base, segundos: base.segundos * alvo.fator / fatorDaBase, exato: false };
+  }
+
+  // preco medio do quilo, pelo material de cada filamento do perfil
+  function precoDoQuilo(filamentos, custos) {
+    const doMaterial = (tipo) => {
+      const nome = String(tipo || '').toUpperCase();
+      const material = MATERIAIS.find((m) => nome.startsWith(m));
+      return (material && numero(custos['preco' + material])) || numero(custos.precoKg);
+    };
+    let gramas = 0, valor = 0;
+    for (const f of filamentos || []) { const g = numero(f.usedG); gramas += g; valor += g * doMaterial(f.type); }
+    return gramas ? valor / gramas : numero(custos.precoKg);
   }
 
   // quantidade: pecas que a pessoa vai vender (multiplica o total).
@@ -71,16 +99,16 @@
   function calcular(dados, custos, quantidade, porImpressao) {
     const inteiro = (v) => Math.min(MAXIMO, Math.max(1, Math.round(numero(v)) || 1));
     const qtd = inteiro(quantidade), por = inteiro(porImpressao);
-    // o ajuste pode ser negativo (impressora mais rapida que a do autor)
+    // o ajuste pode ser negativo (impressora mais rapida que a estimativa)
     const ajuste = Math.max(-90, Number(custos.ajusteTempoPct) || 0);
     const horas = dados.segundos / 3600 * (1 + ajuste / 100);
     const vida = numero(custos.vidaUtilH);
     const partes = {
-      filamento: dados.gramas * numero(custos.precoKg) / 1000,
+      filamento: dados.gramas * precoDoQuilo(dados.filamentos, custos) / 1000,
       energia: numero(custos.potenciaW) / 1000 * horas * numero(custos.kwh),
       desgaste: ((vida ? numero(custos.precoImpressora) / vida : 0) + numero(custos.manutencaoHora)) * horas,
       maoDeObra: numero(custos.maoDeObraHora) * numero(custos.maoDeObraMin) / 60,
-      embalagem: numero(custos.embalagem),
+      embalagem: numero(custos.embalagem) + numero(custos.insumos),
     };
     const base = Object.values(partes).reduce((a, b) => a + b, 0);
     // se F% das impressoes se perdem, cada uma boa carrega base / (1 - F)
@@ -129,7 +157,7 @@
     return new Intl.NumberFormat(idioma === 'en' ? 'en-US' : 'pt-BR', { maximumFractionDigits: 2 }).format(gramas / 1000) + ' kg';
   }
 
-  const api = { padroes, dadosDoPerfil, calcular, venda, dinheiro, duracao, peso, lerCusto, MAXIMO };
+  const api = { padroes, padroesGerais, padroesDaMaquina, DA_MAQUINA, MATERIAIS, precoDoQuilo, dadosDoPerfil, calcular, venda, dinheiro, duracao, peso, lerCusto, MAXIMO };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.OGPreco = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -147,5 +147,30 @@
     .og-valor { color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
   `;
 
-  root.OGRelatorio = { montar, CSS, nome };
+  // lista de impressoras do preco: primeiro as que o usuario configurou, depois todas
+  function seletorDeImpressora(prefs) {
+    const { LISTA, OUTRA } = root.OGImpressoras;
+    const s = el('select');
+    const opcao = (i) => {
+      const apelido = (prefs.maquinas[i.id] || {}).apelido;
+      const nomeDela = i.nome || t('preco.outra');
+      const o = el('option', '', apelido && apelido !== nomeDela ? (i.nome ? `${apelido} (${i.nome})` : apelido) : nomeDela);
+      o.value = i.id;
+      return o;
+    };
+    const todas = [...LISTA, OUTRA];
+    const minhas = todas.filter((i) => prefs.maquinas[i.id]);
+    if (minhas.length) {
+      for (const [rotulo, lista] of [[t('preco.minhas'), minhas], [t('preco.todas'), todas.filter((i) => !minhas.includes(i))]]) {
+        const grupo = el('optgroup');
+        grupo.label = rotulo;
+        grupo.append(...lista.map(opcao));
+        s.appendChild(grupo);
+      }
+    } else s.append(...todas.map(opcao));
+    s.value = prefs.impressora;
+    return s;
+  }
+
+  root.OGRelatorio = { montar, seletorDeImpressora, CSS, nome };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

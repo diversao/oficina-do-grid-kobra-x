@@ -5,7 +5,7 @@ Painel: https://chrome.google.com/webstore/devconsole
 
 ## 1. Pacote
 
-Enviar `loja/oficina-do-grid-kobra-x-1.1.0.zip` (gerado por `node ferramentas/empacotar.cjs`).
+Enviar `loja/oficina-do-grid-kobra-x-1.3.0.zip` (gerado por `node ferramentas/empacotar.cjs`).
 
 ## 2. Ficha da loja
 
@@ -39,9 +39,11 @@ O QUE A CONVERSÃO FAZ
 
 QUANTO COBRAR
 • Mostra o preço de venda sugerido do perfil aberto, sem baixar nem fatiar.
-• Usa o tempo e o peso publicados no MakerWorld e os seus custos: filamento, energia, mão de obra, embalagem, desgaste e lucro.
+• Escolha a sua impressora entre 45 modelos: o tempo muda com a velocidade de cada uma.
+• Calcula com os seus custos: filamento por material, energia, mão de obra, embalagem, desgaste e lucro. Fica tudo salvo no seu navegador.
+• Já usa o painel da Oficina do Grid? Traga de lá seus custos, impressoras e filamentos com um clique. É opcional.
 • Avisa quando a licença do modelo não permite vender.
-• É uma estimativa: na Kobra X o tempo pode mudar.
+• É uma estimativa: confira no fatiador antes de fechar o preço.
 
 SUAS IMPRESSORAS NO PAINEL (OPCIONAL)
 • Quem usa o painel gratuito de oficinadogrid.com.br pode conectar a conta da nuvem Anycubic com um clique.
@@ -49,7 +51,7 @@ SUAS IMPRESSORAS NO PAINEL (OPCIONAL)
 • Você entra na sua conta no próprio site da Anycubic; a senha nunca passa pela extensão.
 
 PRIVACIDADE
-A conversão e o preço rodam no seu navegador: nenhum arquivo é enviado para servidor. A extensão não tem anúncio nem análise de uso. Ela só age nas páginas do MakerWorld e, quando você pede a conexão no painel da Oficina do Grid, no site da nuvem Anycubic, para entregar ao painel o login que o próprio site guarda.
+A conversão e o preço rodam no seu navegador: nenhum arquivo é enviado para servidor. A extensão não tem anúncio nem análise de uso. Ela só age nas páginas do MakerWorld e, quando você pede a conexão no painel da Oficina do Grid, no site da nuvem Anycubic, para entregar ao painel o login que o próprio site guarda. Se você pedir, lê os seus custos cadastrados na Oficina do Grid; nada é enviado nem alterado lá.
 
 BOM SABER
 • Funciona com projetos do Bambu Studio (perfis do MakerWorld). Arquivos 3MF só com a malha são convertidos com os padrões da impressora.
@@ -86,9 +88,11 @@ WHAT THE CONVERSION DOES
 
 WHAT TO CHARGE
 • Shows the suggested selling price of the open profile, without downloading or slicing.
-• Uses the time and weight published on MakerWorld and your own costs: filament, electricity, labor, packaging, wear and profit.
+• Pick your printer from 45 models: the time changes with the speed of each one.
+• Uses your own costs: filament by material, electricity, labor, packaging, wear and profit. Everything is saved in your browser.
+• Already use the Oficina do Grid dashboard? Bring your costs, printers and filaments with one click. Optional.
 • Warns you when the model's license does not allow selling.
-• It is an estimate: time may differ on the Kobra X.
+• It is an estimate: check the slicer before quoting.
 
 YOUR PRINTERS IN THE DASHBOARD (OPTIONAL)
 • If you use the free oficinadogrid.com.br dashboard, you can connect your Anycubic cloud account in one click.
@@ -96,7 +100,7 @@ YOUR PRINTERS IN THE DASHBOARD (OPTIONAL)
 • You sign in on Anycubic's own website; your password never goes through the extension.
 
 PRIVACY
-Conversion and pricing run in your browser: no file is sent to any server. The extension has no ads or analytics. It only acts on MakerWorld pages and, when you ask for the connection in the Oficina do Grid dashboard, on the Anycubic cloud website, to hand the dashboard the sign-in the site itself stores.
+Conversion and pricing run in your browser: no file is sent to any server. The extension has no ads or analytics. It only acts on MakerWorld pages and, when you ask for the connection in the Oficina do Grid dashboard, on the Anycubic cloud website, to hand the dashboard the sign-in the site itself stores. If you ask, it reads your costs registered at Oficina do Grid; nothing is sent to or changed there.
 
 GOOD TO KNOW
 • Works with Bambu Studio projects (MakerWorld profiles). 3MF files with geometry only are converted using the printer defaults.
@@ -131,7 +135,7 @@ Companion for Anycubic Kobra X print shops: convert 3D-printing project files (3
 **Justificativa da permissão `storage`**
 
 ```
-Stores the user's conversion preferences (nozzle size, layer height, which author settings to keep, the user's own printing costs used in the price estimate, and whether the panel is collapsed). No personal data is stored.
+Stores the user's conversion preferences (nozzle size, layer height, which author settings to keep, the user's own printers and printing costs used in the price estimate, and whether the panel is collapsed). No personal data is stored.
 ```
 
 **Justificativa da permissão de host (`makerworld.com`, `makerworld.com.cn`)**
@@ -144,6 +148,12 @@ The extension shows a small panel on MakerWorld model pages. It reads the print 
 
 ```
 Optional feature, started only by the user: in the Oficina do Grid dashboard the user clicks "Connect Anycubic account". The extension then opens the Anycubic cloud website; the user signs in there (the password is typed only on Anycubic's own page and is never read). The extension reads the session code that the Anycubic site itself stores in localStorage ("XX-Token") and hands it to the dashboard tab that asked for it, so the dashboard can show the progress of the user's own printers. The script on oficinadogrid.com.br/painel only announces that the extension is installed and relays this request; it reads nothing else from the page. Outside a pending request (kept for at most 15 minutes in session storage), nothing is read on either site.
+```
+
+**Justificativa da permissão de host opcional (`oficinadogrid.com.br`)** — a partir da 1.3.0
+
+```
+Optional, requested only when the user clicks "Bring from my account" in the options page. The extension then reads the user's own printing costs, printers and filaments from their Oficina do Grid account (the developer's own website), using their existing session, and stores the values locally to fill in the price estimate. Nothing is sent to or changed on the website.
 ```
 
 **Código remoto:** Não, a extensão não usa código remoto.

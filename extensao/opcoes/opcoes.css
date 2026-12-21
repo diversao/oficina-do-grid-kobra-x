@@ -37,6 +37,17 @@ select {
   font-variant-numeric: tabular-nums;
 }
 .campo input:invalid { border-color: #ff8f8f; }
+h3 { margin: 26px 0 4px; font-size: 16px; color: #fff; }
+.conta { margin: 16px 0 0; padding: 14px 16px; border: 1px solid #2a2a2a; border-radius: 12px; background: #151515; }
+.conta b { color: #fff; }
+.conta p { margin: 4px 0 0; color: #a3a3a3; font-size: 14px; }
+.conta .estado { min-height: 0; }
+.conta .estado:empty { display: none; }
+.conta .estado.ok { color: #7fd18a; }
+.conta .estado.erro { color: #ff8f8f; }
+.conta a { color: #ff8a4c; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+[hidden] { display: none !important; }
 .mais { padding: 12px 0; border-bottom: 1px solid #222; }
 .mais summary { cursor: pointer; color: #fff; font-weight: 600; }
 .secundario { margin-top: 14px; font: inherit; color: #e9e9e9; background: none; border: 1px solid #3a3a3a; border-radius: 8px; padding: 8px 14px; cursor: pointer; }

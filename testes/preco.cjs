@@ -5,8 +5,13 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const impressoras = require('../extensao/comum/impressoras.js');
 const preco = require('../extensao/comum/preco.js');
 const textos = require('../extensao/comum/textos.js');
+const conta = require('../extensao/comum/conta.js');
+textos.definirIdioma('pt'); // o Node diz en-US; as preferencias comparam com os valores de partida do idioma
+require('../extensao/comum/preferencias.js');
+const prefs = globalThis.OGPreferencias;
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.005, `${a} != ${b}`);
 
 // valores conferidos com a calculadora do site
@@ -35,22 +40,63 @@ for (const ruim of [{ lucroPct: 100, tipoDeLucro: 'margem' }, { falhasPct: 100 }
   assert.ok(Number.isFinite(preco.calcular({ segundos: 60, gramas: 1 }, { ...custos, ...ruim }, 0).preco));
 }
 
+// preco por material; sem preco proprio, vale o do PLA; insumos somam a embalagem
+const dois = [{ type: 'PLA Basic', usedG: '30' }, { type: 'PETG HF', usedG: '10' }];
+perto(preco.precoDoQuilo(dois, { precoKg: 100 }), 100);
+perto(preco.precoDoQuilo(dois, { precoKg: 100, precoPETG: 140 }), 110);
+perto(preco.precoDoQuilo([], { precoKg: 100, precoPETG: 140 }), 100);
+perto(preco.calcular({ segundos: 60, gramas: 40, filamentos: dois }, { ...custos, precoPETG: 140 }).partes.filamento, (30 * 120 + 10 * 140) / 1000);
+perto(preco.calcular({ segundos: 60, gramas: 1 }, { ...custos, insumos: 1.5 }).partes.embalagem, 3.5);
+
+// tempo e peso na impressora escolhida
 assert.strictEqual(preco.dadosDoPerfil(null), null);
 assert.strictEqual(preco.dadosDoPerfil({ prediction: 10 }), null);
-assert.deepStrictEqual(
-  preco.dadosDoPerfil({ extention: { modelInfo: { plates: [{ prediction: 10, weight: 1 }, { prediction: 20, weight: 2 }] } } }),
-  { segundos: 30, gramas: 3, impressora: '' });
-// a referencia nao e a impressora do autor: A1 com uma cor, X2D ou H2D com varias
+const simples = preco.dadosDoPerfil({ extention: { modelInfo: { plates: [{ prediction: 10, weight: 1 }, { prediction: 20, weight: 2 }] } } }, 'a1');
+assert.deepStrictEqual([simples.segundos, simples.gramas, simples.exato], [30, 3, false]);
 const deH2C = {
   prediction: 100, weight: 5, extention: {
     modelInfo: { compatibility: { devProductName: 'H2C' } },
-    otherCompatibilityModelInfo: [{ devProductName: 'H3C', prediction: 50, weight: 2 }, { devProductName: 'P1S', prediction: 310, weight: 14 }, { devProductName: 'A1', prediction: 300, weight: 12 }, { devProductName: 'H2D', prediction: 200, weight: 8 }],
+    otherCompatibilityModelInfo: [{ devProductName: 'P1S', prediction: 310, weight: 14 }, { devProductName: 'A1', prediction: 300, weight: 12 }, { devProductName: 'H2D', prediction: 200, weight: 8 }],
   },
 };
-assert.deepStrictEqual(preco.dadosDoPerfil(deH2C), { segundos: 300, gramas: 12, impressora: 'A1' });
-assert.strictEqual(preco.dadosDoPerfil({ ...deH2C, materialColorCnt: 4 }).impressora, 'H2D');
-deH2C.extention.otherCompatibilityModelInfo.length = 1;
-assert.strictEqual(preco.dadosDoPerfil(deH2C).impressora, 'H2C');
+const em = (id, cores = 1) => { const d = preco.dadosDoPerfil({ ...deH2C, materialColorCnt: cores }, id); return [d.base, Math.round(d.segundos), d.gramas, d.exato]; };
+assert.deepStrictEqual(em('p1s'), ['P1S', 310, 14, true]);            // o site fatiou para ela
+assert.deepStrictEqual(em('bambulabh2c', 4), ['H2C', 100, 5, true]);
+assert.deepStrictEqual(em('anycubickobrax'), ['A1', 285, 12, false]);  // 300 x 0,95
+assert.deepStrictEqual(em(undefined), ['A1', 285, 12, false]);         // sem escolha: Kobra X
+assert.deepStrictEqual(em('anycubickobrax', 4), ['H2D', 200, 8, false]);
+assert.deepStrictEqual(em('kobra3', 4), ['A1', 285, 12, false]);
+assert.deepStrictEqual(em('outra'), ['A1', 300, 12, false]);
+deH2C.extention.otherCompatibilityModelInfo.length = 1;                // sem a A1, parte da P1S
+assert.strictEqual(em('outra')[1], Math.round(310 / impressoras.porId('p1s').fator));
+
+// lista de impressoras
+assert.strictEqual(new Set(impressoras.LISTA.map((i) => i.id)).size, impressoras.LISTA.length);
+for (const i of impressoras.LISTA) assert.ok(i.nome && i.fator > 0.4 && i.fator < 4, i.id);
+assert.strictEqual(impressoras.porId('nao-existe').id, 'outra');
+assert.strictEqual(preco.padroes('pt', 'a1mini').potenciaW, 80);
+assert.strictEqual(preco.padroes('pt', 'bambulabp2s').potenciaW, 120); // sem referencia
+
+// preferencias: migracao da 1.2.2 e valores por impressora
+let p = prefs.completar({ custos: { precoKg: 90, potenciaW: 200, ajusteTempoPct: 10 } });
+assert.deepStrictEqual(p.custos, { precoKg: 90 });
+assert.deepStrictEqual(p.maquinas.anycubickobrax, { potenciaW: 200, ajusteTempoPct: 10 });
+assert.strictEqual(prefs.custosDe(p).potenciaW, 200);
+p.impressora = 'a1mini';
+assert.deepStrictEqual([prefs.custosDe(p).potenciaW, prefs.custosDe(p).ajusteTempoPct, prefs.custosDe(p).precoKg], [80, 0, 90]);
+
+// dados da conta do site
+const trazido = conta.converter(
+  { user: { name: 'Ana' }, settings: { kwhPrice: 1.1, laborRate: 0, failPct: 8, profitPct: 40, profitType: 'margem', company: { doc: 'x' } } },
+  [{ name: 'Kobra da bancada', model: 'Anycubic Kobra X', powerW: 150, price: 3200, lifeH: 5000, maintenanceH: 0 }, { name: 'Outra Kobra', model: 'Anycubic Kobra X', powerW: 1 }, { name: 'Caseira', model: '', powerW: 0, price: 900 }],
+  [{ material: 'PLA', priceKg: 100 }, { material: 'PLA Silk', priceKg: 140 }, { material: 'PETG', priceKg: 130 }, { material: 'PLA', priceKg: 999, archived: true }, { material: 'Nylon', priceKg: 300 }, { priceKg: 0 }]);
+assert.deepStrictEqual(trazido.custos, { moeda: 'BRL', kwh: 1.1, maoDeObraHora: 0, falhasPct: 8, lucroPct: 40, tipoDeLucro: 'margem', precoKg: 120, precoPETG: 130 });
+assert.deepStrictEqual(trazido.maquinas, {
+  anycubickobrax: { apelido: 'Kobra da bancada', potenciaW: 150, precoImpressora: 3200, vidaUtilH: 5000, manutencaoHora: 0 },
+  outra: { apelido: 'Caseira', precoImpressora: 900 },
+});
+assert.strictEqual(trazido.filamentos, 3);
+assert.deepStrictEqual(conta.converter({}, { erro: 1 }, null).maquinas, {});
 
 // numeros digitados no painel
 for (const [texto, idioma, esperado] of [['120', 'pt', 120], ['95,5', 'pt', 95.5], ['95.5', 'pt', 95.5], ['4.500', 'pt', 4500], ['4.500,75', 'pt', 4500.75],
@@ -58,6 +104,7 @@ for (const [texto, idioma, esperado] of [['120', 'pt', 120], ['95,5', 'pt', 95.5
   ['', 'pt', null], ['abc', 'pt', null], ['-5', 'pt', null], ['1,2,3', 'pt', null]]) assert.strictEqual(preco.lerCusto('precoKg', texto, idioma), esperado, texto);
 assert.strictEqual(preco.lerCusto('ajusteTempoPct', '-10', 'pt'), -10);
 assert.strictEqual(preco.lerCusto('falhasPct', '95', 'pt'), null);
+assert.strictEqual(preco.lerCusto('insumos', '1,50', 'pt'), 1.5);
 
 const licencas = {
   nao: ['BY-NC', 'BY-NC-SA', 'BY-NC-ND', 'CC BY-NC 4.0', 'Standard Digital File License',
@@ -72,21 +119,21 @@ assert.strictEqual(preco.duracao(9720), '2 h 42 min');
 const chaves = textos.chaves();
 assert.deepStrictEqual([...chaves.pt].sort(), [...chaves.en].sort());
 const raiz = path.join(__dirname, '..', 'extensao');
-for (const f of ['conteudo/makerworld.js', 'opcoes/opcoes.js', 'opcoes/opcoes.html']) {
-  for (const m of fs.readFileSync(path.join(raiz, f), 'utf8').matchAll(/['"]((?:preco|custos|painel|opcoes|erro)\.(?!css|js)[A-Za-z0-9]+)['"]/g)) assert.ok(chaves.pt.includes(m[1]), `${f}: ${m[1]}`);
+for (const f of ['comum/relatorio.js', 'conteudo/makerworld.js', 'opcoes/opcoes.js', 'opcoes/opcoes.html']) {
+  for (const m of fs.readFileSync(path.join(raiz, f), 'utf8').matchAll(/['"]((?:preco|custos|conta|painel|opcoes|erro)\.(?!css|js)[A-Za-z0-9]+)['"]/g)) assert.ok(chaves.pt.includes(m[1]), `${f}: ${m[1]}`);
 }
 for (const p of Object.keys(r.partes)) assert.ok(chaves.pt.includes('preco.' + p), p);
 // cada custo tem seu campo na pagina de preferencias
 const pagina = fs.readFileSync(path.join(raiz, 'opcoes/opcoes.html'), 'utf8');
-for (const c of Object.keys(custos)) assert.ok(pagina.includes(`id="${c}"`), c);
+for (const c of [...Object.keys(custos), ...preco.MATERIAIS.map((m) => 'preco' + m)]) assert.ok(pagina.includes(`id="${c}"`), c);
 
 for (const arquivo of process.argv.slice(2)) {
   const m = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
-  const linhas = (m.instances || []).map((i) => ({ i, d: preco.dadosDoPerfil(i) }));
+  const linhas = (m.instances || []).map((i) => ({ i, d: preco.dadosDoPerfil(i, 'anycubickobrax') }));
   console.log(`${m.id} | ${m.license || 'sem licença'} -> ${preco.venda(m.license)} | ${linhas.length} perfis, ${linhas.filter((l) => !l.d).length} sem dados`);
   for (const { i, d } of linhas.slice(0, 3)) if (d) {
     const c = preco.calcular(d, custos, 1);
-    console.log(`   ${preco.duracao(c.segundos)}, ${c.gramas} g, ${i.extention?.modelInfo?.plates?.length} placa(s), ${d.impressora}: ${preco.dinheiro(c.preco, 'BRL', 'pt')}`);
+    console.log(`   ${preco.duracao(c.segundos)}, ${c.gramas} g, ${i.extention?.modelInfo?.plates?.length} placa(s), ${d.exato ? 'fatiado para' : 'a partir da'} ${d.base}: ${preco.dinheiro(c.preco, 'BRL', 'pt')}`);
   }
 }
 console.log('preço: tudo certo');

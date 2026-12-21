@@ -22,7 +22,7 @@
     try {
       const pagina = JSON.parse(document.getElementById('__NEXT_DATA__').textContent).props.pageProps.design;
       const completa = pagina && Array.isArray(pagina.instances) && 'license' in pagina
-        && (!pagina.instances.length || pagina.instances.some(OGPreco.dadosDoPerfil));
+        && (!pagina.instances.length || pagina.instances.some((i) => OGPreco.dadosDoPerfil(i)));
       if (completa && String(pagina.id) === String(id)) return pagina;
     } catch { /* pagina aberta por navegacao interna: busca abaixo */ }
     const r = await fetch(`/api/v1/design-service/design/${id}`, { credentials: 'include' });
@@ -82,6 +82,9 @@
     .preco .rotulo { font-size: 12px; color: #b5b5b5; }
     .preco .valor { font-size: 26px; line-height: 1.2; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
     .preco .linha { font-size: 12.5px; color: #cfcfcf; font-variant-numeric: tabular-nums; }
+    .preco .maquina { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 12.5px; color: #cfcfcf; }
+    .preco .maquina select { font: inherit; color: #fff; background: #111; border: 1px solid #3a3a3a; border-radius: 6px; padding: 4px 6px; min-width: 0; max-width: 205px; cursor: pointer; }
+    .preco .maquina select:focus-visible { outline: none; border-color: #ee5206; }
     .preco .cores { margin-top: 4px; color: #a8a8a8; }
     .preco .unidades { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12.5px; color: #cfcfcf; }
     .preco .contador { display: flex; align-items: center; gap: 4px; }
@@ -199,15 +202,23 @@
   const pedidoPorPerfil = new Map(); // so enquanto a pagina estiver aberta
   // cada custo editavel e a parte da conta que ele muda (so o primeiro mostra o valor)
   const CUSTOS_NA_CONTA = [
-    ['precoKg', 'filamento'], ['maoDeObraHora', 'maoDeObra'], ['maoDeObraMin'], ['embalagem', 'embalagem'],
+    ['precoKg', 'filamento'], ['maoDeObraHora', 'maoDeObra'], ['maoDeObraMin'], ['embalagem', 'embalagem'], ['insumos'],
     ['kwh', 'energia'], ['potenciaW'], ['precoImpressora', 'desgaste'], ['vidaUtilH'], ['manutencaoHora'],
     ['ajusteTempoPct'], ['falhasPct', 'reserva'],
   ];
   let custosNaTela = null; // os custos que o painel esta mostrando
+  let impressoraNaTela = null; // e a impressora deles (cada uma guarda os seus)
   let gravacao = 0;
+  let gravando = Promise.resolve();
   function guardarCustos(ja) {
     clearTimeout(gravacao);
-    gravacao = setTimeout(() => { gravacao = 0; OGPreferencias.gravarCustos(custosNaTela); }, ja ? 0 : 500);
+    const custos = custosNaTela, impressora = impressoraNaTela;
+    gravacao = setTimeout(() => { gravacao = 0; gravando = OGPreferencias.gravarCustos(custos, impressora); }, ja ? 0 : 500);
+  }
+  // grava ja o que estiver esperando (antes de trocar de impressora)
+  async function descarregar() {
+    if (gravacao) { clearTimeout(gravacao); gravacao = 0; gravando = OGPreferencias.gravarCustos(custosNaTela, impressoraNaTela); }
+    await gravando;
   }
   let contaAberta = false;
 
@@ -220,12 +231,13 @@
 
   async function mostrarPreco() {
     const prefs = await OGPreferencias.ler();
-    if (gravacao) prefs.custos = custosNaTela; // ainda ha mudanca para gravar
+    if (gravacao && prefs.impressora === impressoraNaTela) prefs.custos = custosNaTela; // ainda ha mudanca para gravar
     custosNaTela = prefs.custos;
+    impressoraNaTela = prefs.impressora;
     const perfil = modelo && String(modelo.id) === idDoModelo() ? perfilEscolhido(modelo) : null;
     blocoPreco.hidden = !prefs.mostrarPreco || !perfil;
     if (blocoPreco.hidden) return;
-    const dados = OGPreco.dadosDoPerfil(perfil);
+    const dados = OGPreco.dadosDoPerfil(perfil, prefs.impressora);
     if (!dados) {
       blocoPreco.replaceChildren(el('div', 'linha', t('preco.semDados')), avisoDaLicenca(modelo.license));
       return;
@@ -250,10 +262,11 @@
       if (varias) linhas.push(el('div', 'linha cada', t('preco.cada', reais(c.precoUnidade))));
       linhas.push(
         el('div', 'linha', t('preco.resumo', reais(c.pedido.custo), reais(c.pedido.lucro))),
-        el('div', 'linha', `${porPeca ? impressoes + ' · ' : ''}${OGPreco.duracao(c.pedido.segundos)} · ${OGPreco.peso(c.pedido.gramas, idioma)}${dados.impressora ? ' ' + t('preco.impressora', dados.impressora) : ''}`),
+        el('div', 'linha', `${porPeca ? impressoes + ' · ' : ''}${OGPreco.duracao(c.pedido.segundos)} · ${OGPreco.peso(c.pedido.gramas, idioma)}`),
+        el('div', 'linha cores', t(dados.exato ? 'preco.exato' : 'preco.estimado', dados.base || '?')),
       );
       if (varias && c.sobram) linhas.push(el('div', 'linha cores', t('preco.sobram', c.sobram)));
-      if (perfil.materialColorCnt > 1) linhas.push(el('div', 'linha cores', t('preco.cores')));
+      if (!dados.exato && perfil.materialColorCnt > 1) linhas.push(el('div', 'linha cores', t('preco.cores')));
       resumo.replaceChildren(...linhas);
 
       const custo = c.custo / c.porImpressao;
@@ -333,12 +346,23 @@
     const restaurar = el('button', 'restaurar', t('custos.restaurar'));
     restaurar.addEventListener('click', () => {
       const { moeda } = prefs.custos;
-      custosNaTela = { ...OGPreco.padroes(idioma), moeda };
+      custosNaTela = { ...OGPreco.padroes(idioma, prefs.impressora), moeda };
       guardarCustos(true);
       mostrarPreco();
     });
     conta.append(el('summary', '', t('preco.conta')), grade, el('p', '', t('preco.salvo')), el('p', '', t('preco.nota')), restaurar);
-    blocoPreco.replaceChildren(resumo, campo('quantidade'), campo('porImpressao'), avisoDaLicenca(modelo.license), conta);
+    // a impressora escolhida muda o tempo e os custos dela (consumo, desgaste, ajuste)
+    const linhaMaquina = el('label', 'maquina');
+    const escolha = OGRelatorio.seletorDeImpressora(prefs);
+    isolarTeclas(escolha);
+    escolha.addEventListener('change', async () => {
+      await descarregar();
+      await OGPreferencias.gravar({ impressora: escolha.value });
+      await mostrarPreco();
+      blocoPreco.querySelector('.maquina select')?.focus();
+    });
+    linhaMaquina.append(el('span', '', t('preco.impressora')), escolha);
+    blocoPreco.replaceChildren(resumo, linhaMaquina, campo('quantidade'), campo('porImpressao'), avisoDaLicenca(modelo.license), conta);
     calcular();
   }
 
@@ -435,13 +459,15 @@
   preferencias.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') abrirPreferencias(); });
 
   OGPreferencias.ler().then((p) => { mostrar(!!p.painelRecolhido); atualizar(); });
-  // custos mudados na pagina de preferencias aparecem na hora
+  // custos e impressora mudados na pagina de preferencias aparecem na hora
   // (o eco do que foi digitado aqui nao redesenha, para nao tirar a pessoa do campo)
-  chrome.storage.onChanged.addListener((m) => {
-    if (!modelo || !(m.custos || m.mostrarPreco)) return;
-    if (m.custos && !m.mostrarPreco && custosNaTela) {
-      const novos = { ...OGPreco.padroes(OGTextos.idioma()), ...m.custos.newValue };
-      if (gravacao || Object.keys(novos).every((k) => novos[k] === custosNaTela[k])) return;
+  chrome.storage.onChanged.addListener(async (m) => {
+    if (!modelo || !['custos', 'maquinas', 'impressora', 'mostrarPreco'].some((k) => k in m)) return;
+    if (!('impressora' in m) && !('mostrarPreco' in m) && custosNaTela) {
+      if (gravacao) return;
+      const agora = await OGPreferencias.ler();
+      const iguais = agora.impressora === impressoraNaTela && Object.keys(agora.custos).every((k) => agora.custos[k] === custosNaTela[k]);
+      if (iguais) return;
     }
     mostrarPreco();
   });
