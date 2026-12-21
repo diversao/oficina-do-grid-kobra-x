@@ -82,8 +82,8 @@
     .preco .rotulo { font-size: 12px; color: #b5b5b5; }
     .preco .valor { font-size: 26px; line-height: 1.2; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
     .preco .linha { font-size: 12.5px; color: #cfcfcf; font-variant-numeric: tabular-nums; }
-    .preco .maquina { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 12.5px; color: #cfcfcf; }
-    .preco .maquina select { font: inherit; color: #fff; background: #111; border: 1px solid #3a3a3a; border-radius: 6px; padding: 4px 6px; min-width: 0; max-width: 205px; cursor: pointer; }
+    .preco .maquina { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; color: #cfcfcf; }
+    .preco .maquina select { font: inherit; color: #fff; background: #111; border: 1px solid #3a3a3a; border-radius: 6px; padding: 4px 6px; flex: 1; min-width: 0; text-overflow: ellipsis; cursor: pointer; }
     .preco .maquina select:focus-visible { outline: none; border-color: #ee5206; }
     .preco .cores { margin-top: 4px; color: #a8a8a8; }
     .preco .unidades { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12.5px; color: #cfcfcf; }
