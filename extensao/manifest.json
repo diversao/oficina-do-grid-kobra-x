@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_nome__",
   "short_name": "Oficina do Grid",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "__MSG_descricao__",
   "default_locale": "en",
   "homepage_url": "https://oficinadogrid.com.br",
@@ -51,6 +51,7 @@
         "comum/preco.js",
         "comum/preferencias.js",
         "comum/relatorio.js",
+        "conteudo/cafe.js",
         "conteudo/makerworld.js"
       ],
       "run_at": "document_idle"

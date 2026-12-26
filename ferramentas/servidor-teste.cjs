@@ -14,7 +14,11 @@ const CHROME_FALSO = `<script>(() => {
   const ouvintes = [], lidos = () => JSON.parse(localStorage.oficinaDoGrid || '{}');
   window.chrome = {
     i18n: { getUILanguage: () => new URLSearchParams(location.search).get('l') || 'pt-BR' },
-    runtime: { getURL: (p) => '/' + p, getManifest: () => ({ version: '${JSON.parse(fs.readFileSync(path.join(raiz, 'manifest.json'), 'utf8')).version}' }), sendMessage: () => open('/opcoes/opcoes.html' + location.search) },
+    runtime: { getURL: (p) => '/' + p, getManifest: () => ({ version: '${JSON.parse(fs.readFileSync(path.join(raiz, 'manifest.json'), 'utf8')).version}' }), sendMessage: async (m) => {
+      if (m.tipo !== 'apoio') return open('/opcoes/opcoes.html' + location.search);
+      const r = await fetch('/__apoio' + (m.dados.id ? '/' + m.dados.id : ''), { method: 'POST', body: JSON.stringify(m.dados) });
+      return r.ok ? { ok: true, dados: await r.json() } : { ok: false, erro: r.status === 400 ? 'valor' : 'servidor' };
+    } },
     permissions: { request: async () => true, remove: async () => true },
     storage: {
       onChanged: { addListener: (f) => ouvintes.push(f) },
@@ -65,6 +69,14 @@ http.createServer((req, res) => {
   }
   if (pedido === '/opcoes/opcoes.html') {
     return html(fs.readFileSync(path.join(raiz, pedido), 'utf8').replace('<head>', '<head>' + CHROME_FALSO));
+  }
+  // o cafe passa para um site local (OG_SITE), como o fundo.js faz com o de verdade
+  if (pedido.startsWith('/__apoio')) {
+    const partes = [];
+    req.on('data', (d) => partes.push(d)).on('end', () => fetch((process.env.OG_SITE || 'http://127.0.0.1:3912') + '/api/public/apoio' + pedido.slice(8), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'chrome-extension://' + 'a'.repeat(32) }, body: Buffer.concat(partes),
+    }).then(async (r) => res.writeHead(r.status, { 'Content-Type': tipos['.json'] }).end(await r.text()), () => res.writeHead(502).end('{}')));
+    return;
   }
   const modelo = pedido.match(/^\/api\/v1\/design-service\/design\/(\d+)$/);
   if (modelo) {

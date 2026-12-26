@@ -58,6 +58,24 @@ async function achou(token) {
   return { entregue: true };
 }
 
+// ---- "Me paga um cafe?" ----
+// Gera o Pix em oficinadogrid.com.br, sem cookies nem dado do navegador: vao so o
+// valor, a versao da extensao e o que a pessoa escrever. O site libera esta chamada
+// para extensoes (CORS), entao nao precisa de permissao nova.
+const APOIO = 'https://oficinadogrid.com.br/api/public/apoio';
+const MAKERWORLD = /^https:\/\/makerworld\.com(\.cn)?\//;
+async function apoiar(d) {
+  const corpo = d.id ? { token: String(d.token || '') } : { versao: chrome.runtime.getManifest().version };
+  if (d.valor != null) corpo.valor = Number(d.valor);
+  if (d.copiou) corpo.copiou = true;
+  if (d.mensagem != null) Object.assign(corpo, { mensagem: String(d.mensagem), contato: String(d.contato || '') });
+  const r = await fetch(APOIO + (d.id ? '/' + Number(d.id) : ''), {
+    method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
+  });
+  if (!r.ok) return { ok: false, erro: r.status === 400 && 'valor' in corpo ? 'valor' : 'servidor' };
+  return { ok: true, dados: await r.json() };
+}
+
 chrome.runtime.onMessage.addListener((m, remetente, responder) => {
   if (!m) return;
   if (m.abrir === 'opcoes') { chrome.runtime.openOptionsPage(); return; }
@@ -65,6 +83,10 @@ chrome.runtime.onMessage.addListener((m, remetente, responder) => {
   if (m.tipo === 'anycubic-pedir' && remetente.tab && PAINEL.test(url)) {
     pedir(remetente.tab, !!m.novo, typeof m.recusado === 'string' ? m.recusado : '').catch((e) => chrome.tabs.sendMessage(remetente.tab.id, { tipo: 'anycubic-erro', erro: String(e && e.message || e) }).catch(() => {}));
     return;
+  }
+  if (m.tipo === 'apoio' && m.dados && MAKERWORLD.test(url)) {
+    apoiar(m.dados).then(responder, () => responder({ ok: false, erro: 'rede' }));
+    return true;
   }
   // as duas mensagens abaixo so valem vindas do site da Anycubic
   if (!url.startsWith(NUVEM)) return;

@@ -5,7 +5,7 @@ Painel: https://chrome.google.com/webstore/devconsole
 
 ## 1. Pacote
 
-Enviar `loja/oficina-do-grid-kobra-x-1.3.0.zip` (gerado por `node ferramentas/empacotar.cjs`).
+Enviar `loja/oficina-do-grid-kobra-x-1.4.0.zip` (gerado por `node ferramentas/empacotar.cjs`).
 
 ## 2. Ficha da loja
 
@@ -51,7 +51,7 @@ SUAS IMPRESSORAS NO PAINEL (OPCIONAL)
 • Você entra na sua conta no próprio site da Anycubic; a senha nunca passa pela extensão.
 
 PRIVACIDADE
-A conversão e o preço rodam no seu navegador: nenhum arquivo é enviado para servidor. A extensão não tem anúncio nem análise de uso. Ela só age nas páginas do MakerWorld e, quando você pede a conexão no painel da Oficina do Grid, no site da nuvem Anycubic, para entregar ao painel o login que o próprio site guarda. Se você pedir, lê os seus custos cadastrados na Oficina do Grid; nada é enviado nem alterado lá.
+A conversão e o preço rodam no seu navegador: nenhum arquivo é enviado para servidor. A extensão não tem anúncio nem análise de uso. Se você quiser apoiar o projeto em "Me paga um café?", o Pix é gerado em oficinadogrid.com.br, que registra o valor escolhido e a sugestão que você escrever. Ela só age nas páginas do MakerWorld e, quando você pede a conexão no painel da Oficina do Grid, no site da nuvem Anycubic, para entregar ao painel o login que o próprio site guarda. Se você pedir, lê os seus custos cadastrados na Oficina do Grid; nada é enviado nem alterado lá.
 
 BOM SABER
 • Funciona com projetos do Bambu Studio (perfis do MakerWorld). Arquivos 3MF só com a malha são convertidos com os padrões da impressora.
@@ -100,7 +100,7 @@ YOUR PRINTERS IN THE DASHBOARD (OPTIONAL)
 • You sign in on Anycubic's own website; your password never goes through the extension.
 
 PRIVACY
-Conversion and pricing run in your browser: no file is sent to any server. The extension has no ads or analytics. It only acts on MakerWorld pages and, when you ask for the connection in the Oficina do Grid dashboard, on the Anycubic cloud website, to hand the dashboard the sign-in the site itself stores. If you ask, it reads your costs registered at Oficina do Grid; nothing is sent to or changed there.
+Conversion and pricing run in your browser: no file is sent to any server. The extension has no ads or analytics. If you choose to support the project in "Buy me a coffee?" (Pix, Brazil only), the code is created at oficinadogrid.com.br, which records the chosen amount and any suggestion you write. It only acts on MakerWorld pages and, when you ask for the connection in the Oficina do Grid dashboard, on the Anycubic cloud website, to hand the dashboard the sign-in the site itself stores. If you ask, it reads your costs registered at Oficina do Grid; nothing is sent to or changed there.
 
 GOOD TO KNOW
 • Works with Bambu Studio projects (MakerWorld profiles). 3MF files with geometry only are converted using the printer defaults.
@@ -141,7 +141,7 @@ Stores the user's conversion preferences (nozzle size, layer height, which autho
 **Justificativa da permissão de host (`makerworld.com`, `makerworld.com.cn`)**
 
 ```
-The extension shows a small panel on MakerWorld model pages. It reads the print time, weight and license that MakerWorld publishes for the open model to estimate a selling price locally. When the user clicks "Convert", it requests the selected print profile file from MakerWorld itself (the same request the site's own download button makes, using the user's existing session), converts it locally in the browser and saves the result to the Downloads folder. No data is sent anywhere else.
+The extension shows a small panel on MakerWorld model pages. It reads the print time, weight and license that MakerWorld publishes for the open model to estimate a selling price locally. The panel also has an optional, collapsed "Buy me a coffee?" line: only if the user opens it and picks an amount, the extension asks the developer's own website for a Pix payment code, sending the amount, the extension version and, if the user types them, a suggestion and a contact. When the user clicks "Convert", it requests the selected print profile file from MakerWorld itself (the same request the site's own download button makes, using the user's existing session), converts it locally in the browser and saves the result to the Downloads folder. No page content, file or browsing data is sent anywhere else.
 ```
 
 **Justificativa da permissão de host (`cloud-universe.anycubic.com`) e do script no painel (`oficinadogrid.com.br/painel`)** — a partir da 1.2.0
@@ -158,7 +158,7 @@ Optional, requested only when the user clicks "Bring from my account" in the opt
 
 **Código remoto:** Não, a extensão não usa código remoto.
 
-**Uso de dados:** a partir da 1.2.0, marcar **Informações de autenticação** (o código de sessão da Anycubic, entregue ao painel da Oficina do Grid só quando a pessoa pede a conexão). Nenhuma outra categoria. Marcar as três declarações:
+**Uso de dados:** a partir da 1.2.0, marcar **Informações de autenticação** (o código de sessão da Anycubic, entregue ao painel da Oficina do Grid só quando a pessoa pede a conexão). A partir da 1.4.0, marcar também **Informações de identificação pessoal** (o contato que a pessoa pode escrever junto da sugestão, em "Me paga um café?") e **Atividade do usuário** (o site conta quem clicou num valor e quem copiou o código). Nenhuma outra categoria. Marcar as três declarações:
 - não vendo nem transfiro dados de usuários a terceiros;
 - não uso nem transfiro dados para finalidades alheias à função única do item;
 - não uso nem transfiro dados para determinar capacidade de crédito ou para empréstimos.

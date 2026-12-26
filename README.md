@@ -3,7 +3,9 @@
 Extensão para Chrome que converte perfis de impressão do MakerWorld (e
 qualquer projeto 3MF do Bambu Studio) em projetos do Anycubic Slicer Next para
 a Anycubic Kobra X, e mostra uma estimativa do preço de venda de cada perfil sem
-baixar nem fatiar. Tudo roda no navegador: não há servidor nem API.
+baixar nem fatiar. A conversão e o preço rodam no
+navegador, sem servidor. Só o "Me paga um café?", opcional, fala com
+oficinadogrid.com.br para gerar o Pix.
 
 Política de privacidade: [PRIVACIDADE.md](PRIVACIDADE.md) · Licença: GNU AGPL v3
 

@@ -8,7 +8,7 @@
   if (window.__oficinaDoGridKX) return;
   window.__oficinaDoGridKX = true;
 
-  const { OGMotor, OGPreco, OGPreferencias, OGRelatorio, OGTextos } = globalThis;
+  const { OGCafe, OGMotor, OGPreco, OGPreferencias, OGRelatorio, OGTextos } = globalThis;
   const t = OGTextos.t;
   const idDoModelo = () => (location.pathname.match(/\/models\/(\d+)/) || [])[1] || null;
 
@@ -132,7 +132,7 @@
     }
     .bolha img { width: 48px; height: 48px; border-radius: 50%; }
     [hidden] { display: none !important; }
-  ` + OGRelatorio.CSS;
+  ` + OGRelatorio.CSS + OGCafe.CSS;
 
   const hospedeiro = document.createElement('div');
   hospedeiro.id = 'oficina-do-grid';
@@ -184,7 +184,7 @@
   preferencias.setAttribute('role', 'link');
   preferencias.tabIndex = 0;
   rodape.append(el('span', '', t('painel.rodape')), preferencias);
-  caixa.append(topo, corpo, rodape);
+  caixa.append(topo, corpo, OGCafe.montar(), rodape);
   sombra.append(estilo, bolha, caixa);
 
   function mostrar(recolhido) {
